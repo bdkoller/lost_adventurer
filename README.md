@@ -27,9 +27,19 @@ Hover or focus **Sleep** inside Daily Moves, use the slider to choose **4–9 ho
 
 Crafting costs, activity durations, sleep effects, equipment, and descriptions live in `items.py`. Journal narration inspired by `original_java.txt` lives in `dialogue.py`, with connected passages adapted to the current clock, choices, and outcomes. Rules, encounters, and story logic live in `engine.py`. `app.py` is the Flask HTTP layer. `templates/index.html` and `static/` make up the UI.
 
-Save/Load buttons use `saves/save.json` in the project folder. The current game stays in server memory while Python is running; use Save before stopping Python if you want to resume later. The local save slot is shared if multiple browser clients play on the same machine.
+## Saving
 
-Older saves with daily action counts are converted when loaded. Their undifferentiated food is converted to raw meat. New saves preserve the clock, time awake, and each food category.
+Progress autosaves after every successful move in this browser. Refreshing the page or reopening the site automatically continues the latest journey, including after the game server restarts or Render wakes from sleep.
+
+**Save** keeps a separate checkpoint. **Load** restores that checkpoint without replacing it, so you can replay from it. Starting a new journey replaces the autosave but keeps your checkpoint until you press Save again. The opening screen also offers Continue and Load Saved Checkpoint when those saves exist.
+
+Saves belong to this browser profile and site address. Other visitors have independent saves. Clearing the site's browser data deletes them; private browsing, another browser/device, or a different site address does not share them. If browser storage is blocked or full, the game reports the failure and keeps the current journey playable in the open page. Failed loads keep both existing saved copies.
+
+The server signs game snapshots and receives the current snapshot with every action. Active games and saves no longer depend on server memory, cookies, or writable server storage, so multiple server workers are supported.
+
+For Render, set **LOST_ADVENTURER_SECRET** to a long random secret in the service's environment variables, and keep it unchanged across deployments. All workers must use the same value. Changing it makes existing saves unreadable. Local development uses a fixed fallback key; deployed sites should set their own secret.
+
+Existing `saves/save.json` files are left untouched as legacy backups. The app no longer reads or writes that shared save slot.
 
 ## Notes
 

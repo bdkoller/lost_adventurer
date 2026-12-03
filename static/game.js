@@ -7,6 +7,87 @@ let movesMenuOpen = false;
 let selectedMove = null;
 let selectedFood = null;
 let sleepHours = 8;
+const SAVE_KEYS = {
+  current: 'lost-adventurer.current.v1',
+  checkpoint: 'lost-adventurer.checkpoint.v1',
+};
+let saveToken = null;
+
+function readBrowserSave(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch(error) {
+    throw new Error('Your browser is blocking game saves. Allow site storage to keep your progress.');
+  }
+}
+function writeBrowserSave(key, token) {
+  try {
+    window.localStorage.setItem(key, token);
+  } catch(error) {
+    throw new Error('Progress could not be saved in this browser. Allow site storage or free some space, then press Save.');
+  }
+}
+function setBusy(value) {
+  busy = value;
+  for(const id of ['begin', 'save', 'load', 'restart', 'continue', 'load-checkpoint']) {
+    $(id).disabled = value;
+  }
+  $('save').disabled = value || !saveToken;
+}
+function showGameError(message) {
+  if(!$('modal').classList.contains('hidden')) {
+    $('start-error').textContent = message;
+    $('start-error').hidden = false;
+  } else {
+    notice(message);
+  }
+}
+function acceptGame(g) {
+  if(typeof g.save_token !== 'string' || !g.save_token) {
+    throw new Error('The server did not return a restorable journey. Your previous save has been kept.');
+  }
+  saveToken = g.save_token;
+  render(g);
+  try {
+    writeBrowserSave(SAVE_KEYS.current, saveToken);
+    $('continue').hidden = false;
+    $('save-status').textContent = 'Progress autosaves in this browser. Save keeps a separate checkpoint; Load restores it.';
+    return true;
+  } catch(error) {
+    $('save-status').textContent = error.message;
+    notice(error.message);
+    return false;
+  }
+}
+async function loadBrowserSave(key, message) {
+  if(busy) return;
+  setBusy(true);
+  $('start-error').hidden = true;
+  try {
+    const token = readBrowserSave(key);
+    if(!token) throw new Error(key === SAVE_KEYS.checkpoint ? 'No saved checkpoint in this browser yet.' : 'No journey to continue in this browser yet.');
+    const g = await request('/api/load', {save_token: token});
+    if(acceptGame(g) && message) notice(message);
+  } catch(error) {
+    // A failed restore must never replace or remove either saved copy.
+    showGameError(error.message);
+  } finally {
+    setBusy(false);
+  }
+}
+async function restoreOnOpen() {
+  try {
+    const current = readBrowserSave(SAVE_KEYS.current);
+    const checkpoint = readBrowserSave(SAVE_KEYS.checkpoint);
+    $('continue').hidden = !current;
+    $('load-checkpoint').hidden = !checkpoint;
+    if(current) await loadBrowserSave(SAVE_KEYS.current, '');
+    else if(checkpoint) await loadBrowserSave(SAVE_KEYS.checkpoint, 'Saved checkpoint loaded.');
+  } catch(error) {
+    $('save-status').textContent = error.message;
+    showGameError(error.message);
+  }
+}
 const labels = {wood:'Wood',stone:'Stone',cloth:'Cloth',coal:'Coal',hide:'Raw hide',cattails:'Cattails',raw_meat:'Raw meat',cooked_meat:'Cooked meat',metal:'Metal',wolf_hide:'Wolf hide'};
 function foodEntries(g) {
   return ['cattails','raw_meat','cooked_meat'].filter(key => g.foods?.[key]).map(key => [key, g.foods[key]]);
@@ -36,16 +117,26 @@ async function request(path, body={}) {
   try {
     res = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   } catch(e) {
-    throw new Error('Cannot reach the game server. Start python app.py and open http://127.0.0.1:5000.');
+    throw new Error('Cannot reach the game server. Your last browser save has been kept. Please try again.');
   }
   let data;
   try { data = await res.json(); }
-  catch(e) { throw new Error('The game server returned an unexpected response. Restart python app.py and refresh the page.'); }
+  catch(e) { throw new Error('The game server returned an unexpected response. Your last browser save has been kept. Please try again.'); }
   if(!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }
 function notice(s){$('notice').textContent=s; setTimeout(()=>{if($('notice').textContent===s)$('notice').textContent=''},5000)}
-async function act(choice, details={}) { if(busy) return; busy=true; try{render(await request('/api/action',{choice,...details}));}catch(e){notice(e.message)}finally{busy=false;} }
+async function act(choice, details={}) {
+  if(busy) return;
+  setBusy(true);
+  try {
+    acceptGame(await request('/api/action', {save_token:saveToken, choice, ...details}));
+  } catch(error) {
+    notice(error.message);
+  } finally {
+    setBusy(false);
+  }
+}
 function moveRequirements(key, g=game, foodKey=null) {
   const requirements = [];
   const need = (label, have, quantity, issue) => requirements.push({label, have, quantity, met:have >= quantity, issue});
@@ -368,6 +459,7 @@ function render(g) {
   $('modal').classList.add('hidden');
 }
 $('begin').onclick = async () => {
+  if(busy) return;
   const button = $('begin');
   const label = button.textContent;
   let error = $('start-error');
@@ -378,7 +470,7 @@ $('begin').onclick = async () => {
     button.after(error);
   }
   error.hidden = true;
-  button.disabled = true;
+  setBusy(true);
   button.textContent = 'STARTING YOUR JOURNEY...';
   try {
     const g = await request('/api/new', {name:$('name').value});
@@ -388,19 +480,30 @@ $('begin').onclick = async () => {
     sleepHours = 8;
     setMovesMenuOpen(false);
     setCraftMenuOpen(false);
-    render(g);
+    acceptGame(g);
   } catch(e) {
     error.textContent = e.message;
     error.hidden = false;
   } finally {
-    button.disabled = false;
+    setBusy(false);
     button.textContent = label;
   }
 };
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('begin').click()});
 $('restart').onclick=()=>{setCraftMenuOpen(false);setMovesMenuOpen(false);selectedRecipe=null;selectedMove=null;selectedFood=null;sleepHours=8;if($('start-error'))$('start-error').hidden=true;$('modal').classList.remove('hidden');$('name').focus()};
-$('save').onclick=async()=>{try{notice((await request('/api/save')).message)}catch(e){notice(e.message)}};
-$('load').onclick=async()=>{try{render(await request('/api/load'));notice('Saved game loaded')}catch(e){notice(e.message)}};
+$('save').onclick = () => {
+  if(busy || !saveToken) return;
+  try {
+    writeBrowserSave(SAVE_KEYS.checkpoint, saveToken);
+    $('load-checkpoint').hidden = false;
+    notice('Checkpoint saved in this browser.');
+  } catch(error) {
+    showGameError(error.message);
+  }
+};
+$('load').onclick = () => loadBrowserSave(SAVE_KEYS.checkpoint, 'Saved checkpoint loaded.');
+$('continue').onclick = () => loadBrowserSave(SAVE_KEYS.current, 'Journey continued.');
+$('load-checkpoint').onclick = () => loadBrowserSave(SAVE_KEYS.checkpoint, 'Saved checkpoint loaded.');
 if($('craft-toggle')) $('craft-toggle').onclick = () => setCraftMenuOpen(!craftMenuOpen);
 if($('moves-toggle')) $('moves-toggle').onclick = () => setMovesMenuOpen(!movesMenuOpen);
 if($('sleep-hours')) $('sleep-hours').oninput = () => {
@@ -423,4 +526,5 @@ document.addEventListener('pointerdown', event => {
   if(movesMenuOpen && !$('moves-wrap').contains(event.target)) setMovesMenuOpen(false);
   if(craftMenuOpen && !$('craft-wrap').contains(event.target)) setCraftMenuOpen(false);
 });
-fetch('/api/state').then(r=>r.json()).then(d=>{if(d.game)render(d.game)}).catch(()=>{});
+setBusy(false);
+restoreOnOpen();

@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="snow"></div>
-<header class="topbar"><div class="brand"><span class="mark">✳</span> LOST <b>ADVENTURER</b> <small>WILDERNESS SURVIVAL</small></div><div class="topactions"><button id="save">Save</button><button id="load">Load</button><button id="restart">New Game</button></div></header>
+<header class="topbar"><div class="brand"><span class="mark">✳</span> LOST <b>ADVENTURER</b> <small>WILDERNESS SURVIVAL</small></div><div class="topactions"><button id="save" type="button" title="Save a checkpoint in this browser">Save</button><button id="load" type="button" title="Load your saved checkpoint">Load</button><button id="restart">New Game</button></div></header>
 <main class="layout">
 <section class="maincol">
 <div class="hero"><div class="hero-content"><div class="eyebrow" id="chapter">CHAPTER I / THE AWAKENING</div><h1 id="location">THE NORTHERN WILDERNESS</h1><div class="sub" id="subtitle">Northwestern Canada · Winter</div></div></div>
@@ -78,6 +78,7 @@
   </div>
   </div>
   <div id="notice" role="status"></div>
+  <p id="save-status" class="recipe-effort" role="status">Progress autosaves in this browser. Save keeps a separate checkpoint; Load restores it.</p>
 </div>
 </section>
 <aside class="sidebar"><div class="sidebar-title">SURVIVOR STATUS <span id="player-name">—</span></div><div class="stats">
@@ -90,6 +91,6 @@
 <div class="panel"><div class="section-label">EQUIPMENT</div><div id="items" class="tags">Empty</div></div><div class="panel"><div class="section-label">SKILLS</div><div id="skills" class="skill-grid"></div></div>
 </aside>
 </main>
-<div id="modal" class="modal"><div class="modal-card"><div class="eyebrow">A CHOOSE-YOUR-OWN-ADVENTURE SURVIVAL GAME</div><h2>LOST ADVENTURER</h2><p>Somewhere in the deep Canadian wilderness, you wake up alone. Scavenge, survive, craft, and signal for rescue.</p><label for="name">NAME YOUR ADVENTURER</label><input maxlength="35" id="name" placeholder="Adventurer" autocomplete="off"><button id="begin" class="primary" type="button">BEGIN YOUR JOURNEY →</button><p id="start-error" role="alert" hidden></p><p class="muted">Created from Benjamin Koller's original 2020 text adventure. Runs locally.</p></div></div>
+<div id="modal" class="modal"><div class="modal-card"><div class="eyebrow">A CHOOSE-YOUR-OWN-ADVENTURE SURVIVAL GAME</div><h2>LOST ADVENTURER</h2><p>Somewhere in the deep Canadian wilderness, you wake up alone. Scavenge, survive, craft, and signal for rescue.</p><button id="continue" class="choice" type="button" hidden>CONTINUE YOUR JOURNEY</button><button id="load-checkpoint" class="choice" type="button" hidden>LOAD SAVED CHECKPOINT</button><label for="name">NAME YOUR ADVENTURER</label><input maxlength="35" id="name" placeholder="Adventurer" autocomplete="off"><button id="begin" class="primary" type="button">BEGIN YOUR JOURNEY →</button><p id="start-error" role="alert" hidden></p><p class="muted">Created from Benjamin Koller's original 2020 text adventure. Progress stays in this browser.</p></div></div>
 <footer>LOST ADVENTURER <span> • </span> CREATED BY BENJAMIN KOLLER <span> • </span> LOCAL EDITION</footer>
 </body></html>
