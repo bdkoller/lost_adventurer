@@ -1,0 +1,1748 @@
+/*
+    BENJAMIN KOLLER
+    OCTOBER 26, 2020 - 
+    
+[
+    Inspiration From:
+                    Minecraft
+                    Unturned
+                    RuneScape
+                    The Oregon Trail
+                    A Dark Room
+                    The Long Dark
+]
+
+[
+    Change Log:
+    26.10.2020: added clearing choice to begin
+                added cave choice to begin, if a bear spawns
+                added dinner method
+                added resource methods
+                added skills methods
+                added pseudo-randomised world generation method
+    27.10.2020: added cave choice to begin, if no bear spawns
+                added chance to get hide if rabbit dinner is chosen
+                added function to hunting skill, increases chance of catching rabbit
+                added investigate to dinner method
+                fixed health to MIN:0/100 and MAX:100/100
+                fixed health method to also check if the game is over
+                begin working on crafting method
+    28.10.2020: added text to gather resources in the clearing option
+                added chance for dead body to spawn on generation
+                continue working on crafting method
+                begin working on day method
+                begin working on forest choice to start
+    29.10.2020: added forest choice to start
+                added conditional to build shelter for those attacked by bear on day 1
+                ---finished day 1---
+                begin working on game continutation
+    30.10.2020: added wolf attack
+    31.10.2020: begin working on wolf pack attack
+    02.11.2020: added wolf pack attack
+]
+
+[
+    To-do: crafting method (w/ building)
+           events method
+               set daily action to 0 for wolf pack attack
+           hunting/gathering method
+           action method
+           
+           chapter 2, 3, 4, 5 (rescued in 5)
+]
+*/
+import java.util.Scanner;
+class ws // world setup, 'ws' for ease of coding
+{
+    static int catTailsAvailable = 0;
+    static boolean isBear = false;
+    static boolean surpriseBear = false;
+    static boolean deadBodySpawn = false;
+    static boolean hasFire = false;
+    public static void generateWorld()
+    {
+        catTailsAvailable = (int)((Math.random()*60)+15);
+        
+        int chance = (int)((Math.random()*3)+1);
+        if(chance == 2 || chance == 3)
+        {
+            isBear = true;
+        }
+        int surpriseBearChance = (int)((Math.random()*2)+1);
+        if(surpriseBearChance == 2)
+        {
+            surpriseBear = true;
+        }
+        int deadBodyStart = (int)((Math.random()*5)+1);
+        if(deadBodyStart == 1)
+        {
+            deadBodySpawn = true;
+        }
+    }
+    public static void campfire(boolean fireMade)
+    {
+        if(fireMade == true)
+        {
+            hasFire = true;
+        }
+    }
+}
+class s // sleep timers, 's' for ease of coding
+{
+    public static void sleep(int sec)
+    {
+        try {
+            Thread.sleep(sec * 1000);
+            }
+        catch (InterruptedException ex)
+        {
+            // do nothing
+        }
+    }
+}
+class gc // game commands, 'gc' for ease of coding
+{
+    static int craftLimit;
+    static int actionLimit;
+    public static void day()
+    {
+        int actionLimit = 6;
+        int craftLimit = 5;
+        
+    }
+}
+class c // commands, 'c' for ease of coding
+{
+    public static void credits()
+    {
+        s.sleep(4);
+        System.out.println();
+        System.out.println();
+        System.out.println();
+        System.out.println();
+        System.out.println("LOST ADVENTURER ----- Created by: Benjamin Koller");
+    }
+    public static void gameOver()
+    {
+        if(sc.health == 0)
+        {
+            s.sleep(5);
+            System.out.println();
+            System.out.println();
+            System.out.println();
+            System.out.println();
+            System.out.println("GAME OVER");
+            System.out.println("Refresh the page to play again.");
+            c.credits();
+            s.sleep(10000);
+        }
+    }
+    public static void craft() // only appears in day method
+    {
+        String userCraft = "yes";
+        while(userCraft.equals("yes") && gc.craftLimit > 0 && gc.actionLimit > 0)
+        {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("What would you like to craft?" + "\n" +
+                                "Torch" + "\n" + // DECREASE CHANCE OF WOLF ATTACK
+                                "Backpack" + "\n" + // HOLD MORE ITEMS WHEN TRAVELLING
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "" + "\n" +
+                                "");
+            String craftReq = scanner.nextLine();
+            // CRAFT METHODS if(craftReg.equals("//")
+            gc.craftLimit --;
+            gc.actionLimit --;
+            if(gc.craftLimit > 0 && gc.actionLimit > 0)
+            {
+                System.out.println("Would you like to continue crafting? (yes/no)");
+                String keepCrafting = scanner.nextLine();
+                if(keepCrafting.equals("yes"))
+                {
+                    userCraft = "yes";
+                }
+                else if(keepCrafting.equals("no"))
+                {
+                    userCraft = "no";
+                }
+            }
+            else if(gc.craftLimit == 0)
+            {
+                System.out.println("You are too tired to craft any more today.");
+                userCraft = "no";
+            }
+        }
+        if(gc.craftLimit == 0)
+        {
+            System.out.println("You are too tired to craft any more today.");
+            userCraft = "no";
+        }
+    }
+}
+class e // events, 'e' for ease of coding
+{
+    public static void wolfAttack()
+    {
+        int text = (int)((Math.random()*3)+1);
+        if(text == 1)
+        {
+            System.out.println("A snarling wolf siezes your leg from behind." + "\n");
+            if(w.hasKnife == true)
+            {
+                System.out.println("You pull out your knife and slice the beast across it's forehead." + "\n" +
+                                    "Whimpering, it runs away.");
+                sc.health(-30);
+            }
+            else if(w.hasKnife == false);
+            {
+                System.out.println("You hit the wolf with your hands. It's no use. You're wrestled to the ground." + "\n" +
+                                    "Your hand lands near a rock which you pick up and slam into the beast's head" + "\n" +
+                                    "Dazed, the wolf scampers away.");
+                sc.health(-40);
+            }
+            s.sleep(2);
+        }
+        else if(text == 2)
+        {
+            System.out.println("A growling beast leaps at you from behind, knocking you to the ground." + "\n");
+            if(w.hasKnife == true)
+            {
+                System.out.println("You drop your knife out of reach as you're tackled to the ground." + "\n");
+            }
+            System.out.print("You muster the strength to roll over and fend off the vicious creature.");
+            sc.health(-40);
+            s.sleep(2);
+        }
+        else if (text == 3)
+        {
+            System.out.println("You here crunching footsteps coming from the left..." + "\n" +
+                                "As you turn to look in their direction you see a snarling wolf hurling at you.");
+            if(w.hasKnife == true)
+            {
+                System.out.println("You pull out your knife and point it at the beast. It snarls and lowers its stance." + "\n" +
+                                    "You slash at it, angering it. It leaps at you and bites into your side." + "\n" +
+                                    "You drive your knife into the creature's side and pull it back out." + "\n" +
+                                    "The wolf whimpers and limps away.");
+                sc.health(-30);
+            }
+            else if(w.hasKnife == false);
+            {
+                System.out.println("You lower your stance and put your arms out in front of you. The wolf is small, yet aggressive." + "\n" +
+                                    "It leaps at you. Using your arms at full stretch you keep the beast at bay. For a short time." + "\n" +
+                                    "It breaks away from your hold and leaps at your leg, causing you to fall. You pick up a nearby" + "\n" +
+                                    "rock and hit the wolf with it. It whimpers and jumps back. You throw the rock at the growling animal.");
+                s.sleep(1);
+                int runAway = (int)((Math.random()*3)+1);
+                if(runAway == 1)
+                {
+                    System.out.println("The wolf is frightened and runs away.");
+                    sc.health(-40);
+                }
+                else if(runAway >= 2)
+                {
+                    System.out.println("The rock lands short of the wolf and it charges you again, this time latching onto your arm." + "\n" +
+                                        "You scream out in pain and drive your knee into its neck. The wolf lets go and runs away.");
+                    sc.health(-65);
+                }
+                s.sleep(2);
+            }
+        }
+    }
+    public static void wolfPackAttack() // may or may not definitely kill
+    {
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("A pack of indomitable wolves run at you and begin to form a circle around you." + "\n");
+        if(w.hasTorch == true)
+        {
+            System.out.println("You point out your torch at each of them causing them all to step off." + "\n" +
+                                "They don't leave." + "\n" +
+                                "You jab the flame at one of the wolves making it back off even more. The others follow suit." + "\n" +
+                                "The wolves still don't leave. You throw the torch at the largest wolf. It gets burnt and whimpers." + "\n" +
+                                "You go for the torch and pick it up again. You point it at the next wolf." + "\n");
+            int runAway = (int)((Math.random()*2)+1);
+            if(runAway == 1)
+            {
+                System.out.println("You throw the torch at the wolf and hit it. It, too, whimpers. The wolves run away."  + "\n" +
+                                    "The torch burns out on the ground." + "\n");
+                w.hasTorch = false;
+            }
+            else if(runAway == 2)
+            {
+                System.out.println("As you focus on one wolf, another from behind starts to come at you." + "\n" +
+                                    "It jumps onto you and pushes you to the ground. The others converge." + "\n" +
+                                    "You jam your lit torch into the side of the wolf on top of you." + "\n" +
+                                    "You hear its fur sizzle and it falls over on its side and begins to whimper." + "\n" +
+                                    "The torch has gone out." + "\n");
+                w.hasTorch = false;
+                s.sleep(1);
+                if(w.hasKnife == true)
+                {
+                    System.out.println("With your hands now free you struggle to keep the wolf from biting into your neck" + "\n" +
+                                        "You reach down to your side and draw out your knife. Quickly you stab it into the wolf's chest," + "\n" +
+                                        "killing it. The remaining wolf, the smallest one stares at the blade in your hand and runs away." + "\n" +
+                                        "You look to the wolf on its side and the drive the blade down into its neck." + "\n");
+                    s.sleep(1);
+                    System.out.println("You kneel down to skin the animals. The hides could provide a lot of warmth." + "\n");
+                    r.wolfHide(2);
+                    s.sleep(1);
+                    sc.health(-65);
+                    s.sleep(2);
+                }
+                else if(w.hasKnife == false)
+                {
+                    System.out.println("You struggle to keep the remaining two wolves off of you. You slam your fist into the side" + "\n" +
+                                        "of the first wolf's head and then drive your elbow into the other wolf's side. You quickly" + "\n" +
+                                        "get up and attempt to kick the first wolf. It backs up. The other wolf masticates your leg," + "\n" +
+                                        "causing you to fall again. You throw a fist straight up into the wolf's chin and pound its" + "\n" +
+                                        "jaw up. With its mouth now closed you grab onto its face and claw your thumbs into its eyes." + "\n" +
+                                        "The wolf squeals out, clearly in pain." + "\n");
+                    s.sleep(1);
+                    System.out.println("The remaining, wolf, the smallest one, realises the others have been defeated and flees." + "\n" +
+                                        "You make your way to the two wolves, and, with a powerful kick to the head, kill both wolves." + "\n" +
+                                        "You kneel down to skin the animals. The hides could provide a lot of warmth." + "\n");
+                    r.wolfHide(1);
+                    s.sleep(1);
+                    sc.health(-75);
+                    s.sleep(2);
+                }
+            }
+        }
+        else if(w.hasTorch == false)
+        {
+            if(w.hasKnife == true)
+            {
+                System.out.println("You pull your knife out and stand ready." + "\n" +
+                                    "How would like to fight? (aggressive/defensive)" + "\n");
+                s.sleep(1);
+                String fightType = scanner.nextLine();
+                if(fightType.equals("aggressive"))
+                {
+                    System.out.println("You charge at the largest wolf with your knife in the air. It lowers its stance and snarls." + "\n" +
+                                        "As you bring the knife down it jumps back and attacks you as you recover from the advance." + "\n" +
+                                        "It bites into your upper leg and you scream in pain. The other two wolves join the fight." + "\n" +
+                                        "You hold onto to the knife as you fall. After some struggling you drive the knife into the" + "\n" +
+                                        "side of the largest wolf. It whimpers and continues to rip into your flesh. More screaming." + "\n" +
+                                        "You stab the wolf again twice in rapid succession and manage to incapaciate it. The other two" + "\n" +
+                                        "wolves, seeing their injured leader back off. You weakly swing your knife at one of the wolves." + "\n" +
+                                        "It's enough to scare them away. The third is left behind." + "\n");
+                    s.sleep(1);
+                    System.out.println("You lay in the snow, unable to move for several hours. The wolf bleeds out.");
+                    // SET DAILY ACTIONS TO 0
+                    s.sleep(1);
+                    sc.health(-70);
+                    s.sleep(2);
+                }
+                else if(fightType.equals("defensive"))
+                {
+                    System.out.println("You spin around, ready for one of the wolves to make a move. The largest wolf begins to come" + "\n" +
+                                        "closer to you. As it gets closer it speeds up. It jumps at you. You swing your knife at it and" + "\n" +
+                                        "cut its neck. It lays in the snow, unable to move. The other two wolves advance on you. You stab" + "\n" +
+                                        "at the closer of the two and miss. They both leap at you and bite into your flesh. As you fall you" + "\n" +
+                                        "drive your knife into one of the wolf's sides. It too whimpers and lays in the snow. The third wolf" + "\n" +
+                                        "realises it has lost and flees. The bites are minor, but significant." + "\n");
+                    s.sleep(1);
+                    sc.health(-50);
+                    s.sleep(2);
+                }
+            }
+            else if(w.hasKnife == false)
+            {
+                System.out.println("The wolves simultaneously charge at you and knock you into the snow. You can't fight off three beasts." + "\n" +
+                                    "The wolves gnaw at your flesh and render you defenseless. You try to fight back but it's of no use." + "\n" +
+                                    "The wolves overpower you. The largest of the four bites into your neck. You begin to bleed heavily." + "\n");
+                s.sleep(1);
+                System.out.println("The wolves have killed you.");
+                sc.health(-100);
+                s.sleep(2);
+            }
+        }
+    }
+}
+class sc // score, 'sc' for ease of coding
+{
+    static int health = 100;
+    public static void health(int num)
+    {
+        health += num;
+        if(health > 100) // MAX 100/100
+        {
+            int currentHealth = health;
+            int over = currentHealth - 100;
+            int health = currentHealth - over;
+        }
+        if(health < 0) // MIN 0/100
+        {
+            int currentHealth1 = health;
+            int under = currentHealth1 + 100;
+            int health = currentHealth1 + under;
+        }
+        System.out.println("Current health: " + health + "/100." + "\n");
+        c.gameOver();
+    }
+}
+class sk // skills, 'sk' for ease of coding
+{
+    static int defenseLvl = 0;
+    static int attackLvl = 0;
+    static int scavengeLvl = 0;
+    static int cookingLvl = 0;
+    static int craftingLvl = 0;
+    static int huntingLvl = 0;
+    static int survivalLvl = 0;
+    public static void setDefense(int lvls)
+    {
+        defenseLvl += lvls;
+    }
+    public static void setAttack(int lvls)
+    {
+        attackLvl += lvls;
+    }
+    public static void setScavenge(int lvls)
+    {
+        scavengeLvl += lvls;
+    }
+    public static void setCooking(int lvls)
+    {
+        cookingLvl += lvls;
+    }
+    public static void setCrafting(int lvls)
+    {
+        craftingLvl += lvls;
+    }
+    public static void setHunting(int lvls)
+    {
+        huntingLvl += lvls;
+    }
+    public static void setSurvival(int lvls)
+    {
+        survivalLvl += lvls;
+    }
+}
+class r // resources, 'r' for ease of coding
+{
+    static int wood = 0;
+    static int stone = 0;
+    static int cloth = 0;
+    static int coal = 0;
+    static int hide = 0;
+    static int food = 0;
+    static int metal = 0;
+    static int wolfHide = 0;
+    //static int  = 0;
+    public static void listResources()
+    {
+        System.out.println("RESOURCES: ");
+        System.out.println("Wood: " + wood);
+        System.out.println("Stone: " + stone);
+        System.out.println("Cloth: " + cloth);
+        System.out.println("Coal: " + coal);
+        System.out.println("Raw Hide: " + hide);
+        System.out.println("Food: " + food);
+        System.out.println("Metal: " + metal);
+        System.out.println("Wolf Hide: " + wolfHide);
+    }
+    public static void wood(int num)
+    {
+        wood += num;
+    }
+    public static void stone(int num)
+    {
+        stone += num;
+    }
+    public static void cloth(int num)
+    {
+        cloth += num;
+    }
+    public static void coal(int num)
+    {
+        coal += num;
+    }
+    public static void hide(int num)
+    {
+        hide += num;
+    }
+    public static void food(int num)
+    {
+        food += num;
+    }
+    public static void metal(int num)
+    {
+        metal += num;
+    }
+    public static void wolfHide(int num)
+    {
+        wolfHide += num;
+    }
+}
+class im // input methods, 'im' for ease of coding
+{
+    
+}
+class b // build methods, 'b' for ease of coding
+{
+    
+}
+class w // weapons, 'w' for ease of coding
+{
+    static boolean hasBow = false;
+    static boolean hasArrow = false;
+    static boolean hasKnife = false;
+    static boolean hasAxe = false;
+    static boolean hasTorch = false;
+    /*public void makeBow()
+    {
+        if(r.wood >= 1)
+        {
+            r.wood(-1);
+            hasBow = true;
+            int lvlup = (int)((Math.random()*1)+1);
+            if(lvlup == 2)
+            {
+                sk.setCrafting(1);
+                System.out.println("You've improved your crafting skill." + "\n");
+                System.out.println(sk.craftingLvl);
+            }
+        }
+        else
+        {
+            System.out.println("You don't have the necessary resources.");
+        }
+    }*/
+}
+class m // meals, 'm' for ease of coding
+{
+    static String dinner = "";
+    public static void dinner()
+    {
+        Scanner scanner = new Scanner(System.in);
+        dinner = scanner.nextLine();
+        System.out.println();
+        if(dinner.equals("rabbit"))
+        {
+            System.out.println("You pick up some small stones and attempt to catch a rabbit");
+            int chance = (int)(Math.random()*(((int) sk.huntingLvl/2)+5)+1);
+            if(chance == 1)
+            {
+                System.out.println("You fail to catch a rabbit tonight and go back empty-handed");
+            }
+            else
+            {
+                System.out.println("You manage to catch a rabbit and kill it.");
+                System.out.println("You go back and dress it.");
+                int hideAdd = (int)((Math.random()*3)+1);
+                if(hideAdd == 3)
+                {
+                    r.hide(1);
+                }
+                if(ws.hasFire == true)
+                {
+                    System.out.println("You roast the meat over the fire and eat it.");
+                    int lvlup = (int)((Math.random()*2)+1);
+                    if(lvlup == 2)
+                    {
+                        sk.setCooking(1);
+                        System.out.println("You've improved your cooking skill. It is now level: " + sk.cookingLvl);
+                    }
+                }
+                else if(ws.hasFire == false)
+                {
+                    int tularemia = (int)((Math.random()*6)+1);
+                    if(tularemia == 5)
+                    {
+                        System.out.println("The rabbit was infected with Tularemia.");
+                        sc.health(-20);
+                    }
+                }  
+            }
+            int lvlup = (int)((Math.random()*2)+1);
+            if(lvlup == 2)
+            {
+                sk.setHunting(1);
+                System.out.println("You've improved your hunting skill. It is now level: " + sk.huntingLvl);
+            }
+        }
+        else if(dinner.equals("cat tails"))
+        {
+            if(ws.catTailsAvailable >= 1)
+            {
+                if(ws.catTailsAvailable >= 15)
+                {
+                    System.out.println("You walk toward the iced over water and begin to pick cat tail stalks." + "\n" +
+                                    "You pick about 15 stalks. These won't hold you over forever and you'll soon run out.");
+                    ws.catTailsAvailable -= 15;
+                    int lvlup = (int)((Math.random()*2)+1);
+                    if(lvlup == 2)
+                    {
+                        sk.setScavenge(1);
+                        System.out.println("You've improved your scavenging skill. It is now level: " + sk.scavengeLvl);
+                    }
+                }
+                else if(ws.catTailsAvailable < 15)
+                {
+                    System.out.println("You walk toward the iced over water and begin to pick cat tail stalks." + "\n" +
+                                    "You pick the remaining cat tails, about " + ws.catTailsAvailable + ". There are no more.");
+                    ws.catTailsAvailable -= ws.catTailsAvailable;
+                    int lvlup = (int)((Math.random()*2)+1);
+                    if(lvlup == 2)
+                    {
+                        sk.setScavenge(1);
+                        System.out.println("You've improved your scavenging skill. It is now level: " + sk.scavengeLvl);
+                    }
+                }
+            }
+            else
+            {
+                System.out.println("There are no more cat tails!");
+                System.out.println("The temperatures begin to drop and it's too late to hunt for something.");
+                int lvlup = (int)((Math.random()*10)+1);
+                if(lvlup == 10)
+                {
+                    sk.setSurvival(1);
+                    System.out.println("You've improved your survival skill. It is now level: " + sk.survivalLvl);
+                }
+            }
+        }
+        /*else if(dinner.equals("elk") && w.hasBow == true && w.hasArrow == true)
+        {
+            
+        }*/
+        else if(dinner.equals("investigate")) // NOT DONE
+        {
+            int deadAnimal = (int)((Math.random()*4)+1);
+            if(deadAnimal == 1) // small doe, 25%
+            {
+                System.out.println("You walk toward the crows to find a small doe half buried in the snow." + "\n" +
+                                    "Small as it is, it'll keep you fed for a while, depending on how much" + "\n" +
+                                    "meat you can take." + "\n" +
+                                    "How many kilograms of meat would you like to take? (1/2/3/4/5)");
+                // ADD MEAT IF's
+                s.sleep(1);
+                int lvlupnew = (int)((Math.random()*2)+1);
+                if(lvlupnew == 2)
+                {
+                    sk.setHunting(1);
+                    System.out.println("You've improved your scavenging skill. It is now level: " + sk.scavengeLvl);
+                }
+                System.out.print("You begin to walk back.");
+                // add food()
+                // WOLF ATTACK 5: 95% wolf pack attack, 4: 75% wolf pack attack, 3: 50% wolf attack, 2: 30% wolf attack, 1: 5% wolf attack
+                if(ws.hasFire == true)
+                {
+                    System.out.println("You roast the meat over the fire and eat it.");
+                    int lvlupnew1 = (int)((Math.random()*2)+1);
+                    if(lvlupnew1 == 2)
+                    {
+                        sk.setCooking(1);
+                        System.out.println("You've improved your cooking skill. It is now level: " + sk.cookingLvl);
+                    }
+                }
+                else if(ws.hasFire == false)
+                {
+                    System.out.println("You consume the venison raw.");
+                }
+            }
+            else if(deadAnimal == 2) // ravaged elk, 25%
+            {
+                System.out.println("You walk toward the crows to find a ravaged elk half buried in the snow." + "\n" +
+                                    "Despite half of it being eaten, it will keep you fed for a while, depending on" + "\n" +
+                                    "how much meat you can take." + "\n" +
+                                    "How many kilograms of meat would you like to take? (1/2/3/4)");
+                // ADD MEAT IF's
+                s.sleep(1);
+                int lvlupnew = (int)((Math.random()*2)+1);
+                if(lvlupnew == 2)
+                {
+                    sk.setHunting(1);
+                    System.out.println("You've improved your scavenging skill. It is now level: " + sk.scavengeLvl);
+                }
+                System.out.print("You begin to walk back.");
+                // add food()
+                // WOLF ATTACK 4: 80% wolf pack attack, 3: 70% wolf attack, 2: 40% wolf attack, 1: 15% wolf attack
+                if(ws.hasFire == true)
+                {
+                    System.out.println("You roast the meat over the fire and eat it.");
+                    int lvlupnew1 = (int)((Math.random()*2)+1);
+                    if(lvlupnew1 == 2)
+                    {
+                        sk.setCooking(1);
+                        System.out.println("You've improved your cooking skill. It is now level: " + sk.cookingLvl);
+                    }
+                }
+                else if(ws.hasFire == false)
+                {
+                    System.out.println("You consume the venison raw.");
+                }
+            }
+            else if(deadAnimal >= 3) // rabbit, 50%
+            {
+                System.out.println("You walk toward the crows to find a frozen rabbit nearly hidden in the snow." + "\n" +
+                                    "Using your hands you dig away at the corpse and pick it up.");
+                s.sleep(1);
+                int lvlupnew = (int)((Math.random()*2)+1);
+                if(lvlupnew == 2)
+                {
+                    sk.setHunting(1);
+                    System.out.println("You've improved your scavenging skill. It is now level: " + sk.scavengeLvl);
+                }
+                System.out.print("You begin to walk back.");
+                if(ws.hasFire == true)
+                {
+                    System.out.println("You thaw and roast the meat over the fire and eat it.");
+                    int lvlupnew1 = (int)((Math.random()*2)+1);
+                    if(lvlupnew1 == 2)
+                    {
+                        sk.setCooking(1);
+                        System.out.println("You've improved your cooking skill. It is now level: " + sk.cookingLvl);
+                    }
+                }
+            }
+        }
+    }
+}
+public class LostAdventurer // main game
+{
+    public static void main(String[] args)
+    {
+        Scanner scanner = new Scanner(System.in);
+        ws.generateWorld();
+        System.out.println("Name your adventurer: ");
+        String name = scanner.nextLine();
+        System.out.println("\n" + "Somewhere out in the deep wilderness of Northwestern Canada... " + "\n" + name + " has awoken.");
+        System.out.println("_______________________________________________________________" + "\n");
+        s.sleep(3);
+        System.out.println("The wind is howling, and it's a little chilly." + "\n" + "You gather the strength to sit up.");
+        s.sleep(2);
+        System.out.println("You look around and see your coat, it's torn up and dirty." + "\n" + 
+                            "But it'll have to do. You put it on.");
+        s.sleep(2);
+        System.out.println("You look up through the tree tops and see the sun shining down on you." + "\n" + 
+                            "It's sometime around noon.");
+        s.sleep(2);
+        System.out.println("After standing up and glancing at your surroundings you see three things: ");
+        System.out.println("To your right you see a barren white clearing, and a frozen pond.");
+        System.out.println("To your left you see a cave. There's no knowing what could be inside of it.");
+        System.out.println("Up ahead you see nothing but more heavily wooded forest.");
+        sc.health(-25);
+        s.sleep(1);
+        System.out.println("Where would you like to go? (clearing/cave/forest)" + "\n");
+        String choice1 = scanner.nextLine();
+        if(choice1.equals("clearing")) // Safe route, no health lost
+        {
+            System.out.println("It takes you roughly 20 minutes to make your way through the bushes." + "\n" + 
+                                "You step out into the open. It's noticeably windier and colder.");
+            s.sleep(1);
+            System.out.println("You'd best set up a shelter before nightfall.");
+            s.sleep(1);
+            System.out.println("You consider two options:");
+            System.out.println("A simple hut which will be easier to set up but less protective." + "\n" + 
+                                "Or some kind of igloo which will be much riskier to set up but may be much safer and warmer."
+                                + "\n" + "\n" + "What would you like to build? (hut/igloo)");
+            String shelter1 = scanner.nextLine();
+            System.out.println();
+            s.sleep(1);
+            if(shelter1.equals("hut"))
+            {
+                System.out.println("You spend the entire afternoon gathering sticks and logs." + "\n" + 
+                                    "By sundown you have a crude wooden shelter. It doesn't look too stable." + "\n" +
+                                    "You also put together a meager campfire.");
+                ws.hasFire = true;
+                s.sleep(1);
+                System.out.println("You haven't eaten all day and you haven't much time until the temperatures drop.");
+                s.sleep(1);
+                System.out.println("When you were gathering wood you spotted some rabbits running around." + "\n" + 
+                                    "They will be rich in nutrient but cathcing one may prove unsuccessful." + "\n" + 
+                                    "You also noticed some cat tails growing by the pond." + "\n" + 
+                                    "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                    "What would you like to eat? (rabbit/cat tails)");
+                m.dinner();
+                s.sleep(1);
+                System.out.println("You sleep next to the fire until morning");
+                r.listResources();
+                s.sleep(3);
+            }
+            else if(shelter1.equals("igloo"))
+            {
+                System.out.println("A large igloo might collapse and could take longer to build." + "\n" +
+                                    "A small igloo won't take as long to build and will give you time to make a good fire." + "\n"  + 
+                                    "\n" + "How large do you want to make your igloo? (big/small)");
+                String iglooSize = scanner.nextLine();
+                System.out.println();
+                if(iglooSize.equals("big"))
+                {
+                    System.out.println("You spend most of the afternoon molding the wet snow around you into a dome." + "\n" + 
+                                    "By sundown you have a dome of snow that will need to harden overnight." + "\n" +
+                                    "You also put together a meager campfire. It might not be enough to ice over the snow.");
+                    ws.hasFire = true;
+                    s.sleep(1);
+                    System.out.println("You haven't eaten all day and you haven't much time until the temperatures drop.");
+                    s.sleep(1);
+                    System.out.println("You look around and spot some movement on the edge of the forest, could be rabbits." + "\n" + 
+                                        "They would be rich in nutrients but catching one may prove unsuccessful." + "\n" + 
+                                        "You also noticed some cat tails growing by the pond." + "\n" + 
+                                        "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                        "What would you like to eat? (rabbit/cat tails)");
+                    m.dinner();
+                    s.sleep(1);
+                    System.out.println("There's sometime left in the day, you could either take it easy" + "\n" + 
+                                        "or begin some form of preperation for the next day."  + "\n"  + "\n" +
+                                        "What would you like to do? (relax/prepare)");
+                    String action1 = scanner.nextLine();
+                    System.out.println();
+                    s.sleep(1);
+                    if(action1.equals("relax"))
+                    {
+                        System.out.println("You rest for the remainder of the day and begin to recover.");
+                        sc.health(5);
+                    }
+                    else if(action1.equals("prepare"))
+                    {
+                        System.out.println("You begin to venture about and find some logs and stones scattered about.");
+                        r.wood(6);
+                        r.stone(5);
+                    }
+                    s.sleep(1);
+                    System.out.println("You sleep next to the fire until morning");
+                    r.listResources();
+                    s.sleep(3);
+                    int collapse = (int)((Math.random()*26)+1);
+                    if(collapse == 25)
+                    {
+                        System.out.println("The igloo you made wasn't sturdy enough. It has caved in.");
+                        System.out.println("You reconstruct it slightly smaller.");
+                    }
+                }
+                else if(iglooSize.equals("small"))
+                {
+                    System.out.println("You spend half of the afternoon molding the wet snow around you into a small dome." + "\n" + 
+                                        "By sundown you have a dome of snow that will need to harden overnight." + "\n" +
+                                        "You also put together a good campfire. It will ice over the igloo and make it warm.");
+                    ws.hasFire = true;
+                    s.sleep(1);
+                    System.out.println("You haven't eaten all day and you have some time until the temperatures drop.");
+                    s.sleep(1);
+                    System.out.println("You look around and spot some movement on the edge of the forest, could be rabbits." + "\n" + 
+                                        "They would be rich in nutrients but catching one may prove unsuccessful." + "\n" + 
+                                        "You also noticed some cat tails growing by the pond." + "\n" + 
+                                        "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                        "What would you like to eat? (rabbit/cat tails)");
+                    m.dinner();
+                    s.sleep(1);
+                    System.out.println("There's a good bit left in the day, you could either take it easy," + "\n" + 
+                                        "begin some form of preperation for the next day, or a mix of the two."  + "\n"  + "\n" +
+                                        "What would you like to do? (relax/prepare/both)");
+                    String action1 = scanner.nextLine();
+                    System.out.println();
+                    s.sleep(1);
+                    if(action1.equals("relax"))
+                    {
+                        System.out.println("You rest for the remainder of the day and begin to recover.");
+                        sc.health(10);
+                    }
+                    else if(action1.equals("prepare"))
+                    {
+                        System.out.println("You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                            "You also find some lumps of coal by the base of a tree trunk.");
+                        r.wood(15);
+                        r.stone(15);
+                        r.coal(3);
+                    }
+                    else if(action1.equals("both"))
+                    {
+                        System.out.println("You rest for an hour and get up." + "\n" +
+                                            "You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                            "You also find some lumps of coal by the base of a tree trunk.");
+                        sc.health(5);
+                        r.wood(10);
+                        r.stone(10);
+                        r.coal(2); 
+                    }
+                    s.sleep(1);
+                    System.out.println("You sleep next to the fire until morning");
+                    r.listResources();
+                    s.sleep(3);
+                }
+            }
+        }
+        if(choice1.equals("cave")) // High risk route, go big or go home
+        {
+            System.out.println("You make your way to the mouth of the cave.");
+            s.sleep(1);
+            if(ws.isBear == false)
+            {
+                System.out.println("You peer inside the cave... It's seemingly empty but you can't be sure." + "\n" +
+                                    "Turn back? (yes/no)");
+                String action4 = scanner.nextLine();
+                if(action4.equals("yes"))
+                {
+                    System.out.println("Where would you like to go instead? (clearing/trees)");
+                    String choice2 = scanner.nextLine();
+                    System.out.println();
+                    if(choice2.equals("clearing"))
+                    {
+                        System.out.println("It takes you roughly 20 minutes to make your way through the bushes.");
+                        s.sleep(1);
+                        System.out.println("You'd best set up a shelter before nightfall.");
+                        s.sleep(1);
+                        System.out.println("You consider two options:");
+                        System.out.println("A simple hut which will be easier to set up but less protective." + "\n" + 
+                                            "Or some kind of igloo which will be much riskier to set up but may be much safer and warmer." + "\n" + "\n" + 
+                                            "What would you like to build? (hut/igloo)");
+                        String shelter1 = scanner.nextLine();
+                        System.out.println();
+                        s.sleep(1);
+                        if(shelter1.equals("hut"))
+                        {
+                            System.out.println("You spend the entire afternoon gathering sticks and logs." + "\n" + 
+                                                "By sundown you have a crude wooden shelter. It doesn't look too stable." + "\n" +
+                                                "You also put together a meager campfire.");
+                            s.sleep(1);
+                            System.out.println("You haven't eaten all day and you haven't much time until the temperatures drop.");
+                            s.sleep(1);
+                            System.out.println("When you were gathering wood you spotted some rabbits running around." + "\n" + 
+                                                "They will be rich in nutrient but cathcing one may prove unsuccessful." + "\n" + 
+                                                "You also noticed some cat tails growing by the pond." + "\n" + 
+                                                "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                                "What would you like to eat? (rabbit/cat tails)");
+                            m.dinner();
+                            s.sleep(1);
+                            System.out.println("You sleep next to the fire until morning");
+                            r.listResources();
+                            s.sleep(3);
+                        }
+                        else if(shelter1.equals("igloo"))
+                        {
+                            System.out.println("A large igloo might collapse and could take longer to build." + "\n" +
+                                                "A small igloo won't take as long to build and will give you time to make a good fire." + "\n"  + 
+                                                "\n" + "How large do you want to make your igloo? (big/small)");
+                            String iglooSize = scanner.nextLine();
+                            System.out.println();
+                            if(iglooSize.equals("big"))
+                            {
+                                System.out.println("You spend most of the afternoon molding the wet snow around you into a dome." + "\n" + 
+                                                "By sundown you have a dome of snow that will need to harden overnight." + "\n" +
+                                                "You also put together a meager campfire. It might not be enough to ice over the snow.");
+                                s.sleep(1);
+                                System.out.println("You haven't eaten all day and you haven't much time until the temperatures drop.");
+                                s.sleep(1);
+                                System.out.println("You look around and spot some movement on the edge of the forest, could be rabbits." + "\n" + 
+                                                    "They would be rich in nutrients but catching one may prove unsuccessful." + "\n" + 
+                                                    "You also noticed some cat tails growing by the pond." + "\n" + 
+                                                    "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                                    "What would you like to eat? (rabbit/cat tails)");
+                                m.dinner();
+                                s.sleep(1);
+                                System.out.println("There's sometime left in the day, you could either take it easy" + "\n" + 
+                                                    "or begin some form of preperation for the next day."  + "\n"  + "\n" +
+                                                    "What would you like to do? (relax/prepare)");
+                                String action1 = scanner.nextLine();
+                                System.out.println();
+                                s.sleep(1);
+                                if(action1.equals("relax"))
+                                {
+                                    sc.health(5);
+                                }
+                                else if(action1.equals("prepare"))
+                                {
+                                    r.wood(6);
+                                    r.stone(5);
+                                }
+                                s.sleep(1);
+                                System.out.println("You sleep next to the fire until morning");
+                                r.listResources();
+                                s.sleep(3);
+                                int collapse = (int)((Math.random()*26)+1);
+                                if(collapse == 25)
+                                {
+                                    System.out.println("The igloo you made wasn't sturdy enough. It has caved in.");
+                                    System.out.println("You reconstruct it slightly smaller.");
+                                }
+                            }
+                            else if(iglooSize.equals("small"))
+                            {
+                                System.out.println("You spend half of the afternoon molding the wet snow around you into a small dome." + "\n" + 
+                                                    "By sundown you have a dome of snow that will need to harden overnight." + "\n" +
+                                                    "You also put together a good campfire. It will ice over the igloo and make it warm.");
+                                s.sleep(1);
+                                System.out.println("You haven't eaten all day and you have some time until the temperatures drop.");
+                                s.sleep(1);
+                                System.out.println("You look around and spot some movement on the edge of the forest, could be rabbits." + "\n" + 
+                                                    "They would be rich in nutrients but catching one may prove unsuccessful." + "\n" + 
+                                                    "You also noticed some cat tails growing by the pond." + "\n" + 
+                                                    "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                                    "What would you like to eat? (rabbit/cat tails)");
+                                m.dinner();
+                                s.sleep(1);
+                                System.out.println("There's a good bit left in the day, you could either take it easy," + "\n" + 
+                                                    "begin some form of preperation for the next day, or a mix of the two."  + "\n"  + "\n" +
+                                                    "What would you like to do? (relax/prepare/both)");
+                                String action1 = scanner.nextLine();
+                                System.out.println();
+                                s.sleep(1);
+                                if(action1.equals("relax"))
+                                {
+                                    sc.health(10);
+                                }
+                                else if(action1.equals("prepare"))
+                                {
+                                    r.wood(15);
+                                    r.stone(15);
+                                    r.coal(3);
+                                }
+                                else if(action1.equals("both"))
+                                {
+                                    sc.health(5);
+                                    r.wood(10);
+                                    r.stone(10);
+                                    r.coal(2); 
+                                }
+                                s.sleep(1);
+                                System.out.println("You sleep next to the fire until morning");
+                                r.listResources();
+                                s.sleep(3);
+                            }
+                        }
+                    }
+                    if(choice1.equals("forest")) 
+                    {
+                        System.out.println("You make your way through the forest.");
+                        s.sleep(1);
+                        if(ws.deadBodySpawn == true)
+                        {
+                            System.out.println("You come across a tree. It's larger than the others. As you walk around it" + "\n" +
+                                                "you trip over something buried in the snow.");
+                            s.sleep(2);
+                            System.out.println("You muster the strength together to push yourself up and out of the snow." + "\n" +
+                                                "You turn to face a troubling sight. A body sits, leaned against the trunk of" + "\n" +
+                                                "the large tree. He has clearly been dead for a while." + "\n" +
+                                                "His coat looks to be a thick parka, and he looks to be wearing cargo pants." + "\n" +
+                                                "They'd be thousands times better than your ripped coat and jeans." + "\n" +
+                                                "What would you like to do with his clothes? (take/leave)" + "\n");
+                            s.sleep(1);
+                            String strip = scanner.nextLine();
+                            if(strip.equals("take")) // gain clothing, some resource
+                            {
+                                System.out.println("Hestitantly, you strip the man of his clothing and replace your own coat and pants." + "\n" +
+                                                    "You begin to warm up.");
+                                sc.health(5);
+                                s.sleep(1);
+                                System.out.println("Presenting no use to you or the dead man, you tear up your jeans into strips. Bandages." + "\n" +
+                                                    "You search the body and find nothing more." + "\n" + "\n");
+                                r.cloth(3);
+                                s.sleep(1);
+                            }
+                            else if(strip.equals("leave")) // gain nothing, lose health
+                            {
+                                System.out.println("Your morals keep you true to a civilised world. However, they also render you defenseless" + "\n" +
+                                                    "to the brutal, freezing Canadian wilderness.");
+                                sc.health(-5);
+                                s.sleep(1);
+                            }
+                            System.out.println("You begin to trek on and move around the other trees only to find yourself in a small clearing." + "\n" +
+                                                "In the clearing sits a campfire and a very small, crude tipi.");
+                            ws.hasFire = true;
+                            s.sleep(1);
+                            System.out.println("You glance back at the sun. You estimate it to be about 15:00. You realise you haven't eaten" + "\n" +
+                                                "all day. You search around and see nothing but a small amount of movement in another small clearing" + "\n" +
+                                                "through the lessening amount of trees, some hundrend metres away. Rabbits." + "\n" +
+                                                "That seems to be your only option." + "\n" +
+                                                "What would you like to eat for dinner? (rabbit)");
+                            m.dinner();
+                            System.out.println("There's a small amount of time left in the day. You could either gather resources or rest." + "\n" +
+                                                "What would you like to do? (relax/prepare)");
+                            String action1 = scanner.nextLine();
+                            System.out.println();
+                            s.sleep(1);
+                            if(action1.equals("relax"))
+                            {
+                                System.out.println("You rest for the remainder of the day and begin to recover.");
+                                sc.health(5);
+                            }
+                            else if(action1.equals("prepare"))
+                            {
+                                System.out.println("You begin to venture about and find some logs and stones scattered about.");
+                                r.wood(6);
+                                r.stone(5);
+                            }
+                            System.out.println("The sun sets over the horizon and you crawl in the small tipi." + "\n" +
+                                                "Undisturbed, you fall peacefully asleep.");
+                        }
+                        else if(ws.deadBodySpawn == false)
+                        {
+                            System.out.println("After 3 hours of walking you enter a small clearing.");
+                            s.sleep(1);
+                            System.out.println("Off to the left you can spot some movement. Rabbits." + "\n" +
+                                                "At the opposite end of the clearing you see a small hill in the snow and crows circling above." + "\n" +
+                                                "And off to the right you see a small pond, frozen over." + "\n");
+                            s.sleep(1);
+                            System.out.println("You have very little time before the day ends. You'd best set up a shelter before nightfall." + "\n" +
+                                                "You could either build a small hut made of the sticks and logs scattered about or you could" + "\n" +
+                                                "make some sort of igloo which could be easier." + "\n" +
+                                                "What would you like to build? (hut/igloo)" + "\n");
+                            s.sleep(1);
+                            String shelter1 = scanner.nextLine();
+                            System.out.println();
+                            if(shelter1.equals("hut")) // build hut
+                            {
+                                System.out.println("You spend the remainder of the afternoon gathering sticks and logs." + "\n" + 
+                                                    "By sundown you have a crude wooden shelter. It doesn't look too stable." + "\n" +
+                                                    "You also put together a meager campfire.");
+                                ws.hasFire = true;
+                                s.sleep(1);
+                            }
+                            else if(shelter1.equals("igloo")) // build igloo
+                            {
+                                System.out.println("You spend the remainder of the afternoon molding the wet snow around you into a small dome." + "\n" + 
+                                                    "By sundown you have a dome of snow that will need to harden overnight." + "\n" +
+                                                    "You also put together a good campfire. It will ice over the igloo and make it warm.");
+                                ws.hasFire = true;
+                                s.sleep(1);
+                            }
+                            System.out.println("You haven't eaten all day. You could either kill a rabbit, gather some cat tails," + "\n" +
+                                                "or investigate the small hill and crows." + "\n" +
+                                                "What would you like to do? (rabbit/cat tails/investigate)");
+                            m.dinner();
+                            System.out.println("After a long day you crawl into your shelter and fall asleep peacefully.");
+                        }
+                        r.listResources();
+                        sc.health(5);
+                        s.sleep(1);
+                    }
+                }
+                else if(action4.equals("no"))
+                {
+                    if(ws.surpriseBear == true)
+                    {
+                        System.out.println("There's a bear in the cave! You panic and run away from the cave mouth." + "\n" + 
+                                            "The bear is aggravated and runs after you into the clearing." + "\n" +
+                                            "You manage to pick up a rock and throw it at the bear, scaring it away," + "\n" + 
+                                            "but not before sustaining some minor lacerations to your back and arms." + "\n" +
+                                            "You then faint and fall back into the soft snow.");
+                        sc.health(-50);
+                        s.sleep(4);
+                        System.out.println("Still dazed, you wake up and see some shafts of light shining over the tree tops." + "\n" +
+                                            "The sun is setting. You don't have a shelter, nor have you eaten anything." + "\n" +
+                                            "Soon after the sun goes down, the temperatures will begin to drop.");
+                        s.sleep(1);
+                        System.out.println("Something needs to be done about your situation. You begin to think about shelter." + "\n" +
+                                            "You could disregard the shelter and hope your coat suffices through the night," + "\n" +
+                                            "you could move back to the trees and hope there is some shelter from the cold and wind," + "\n" +
+                                            "or you could attempt to dig a small hole in the ground and preserve as much heat as possible." + "\n" +
+                                            "What would you like to do? (disregard/trees/dig)");
+                        s.sleep(1);
+                        String action1 = scanner.nextLine();
+                        System.out.println();
+                        if(action1.equals("disregard"))
+                        {
+                            System.out.println("You adjust your coat and realise the back is sliced open. That's not going to work" + "\n" +
+                                                "very well. Would you like to change your decision? (yes/no)");
+                            String action2 = scanner.nextLine();
+                            System.out.println();
+                            s.sleep(1);
+                            if(action2.equals("no"))
+                            {
+                                System.out.println("You decide that it might still work. Alright, you've got your plan for the night" + "\n" +
+                                                    "but you still need something to eat." + "\n" + "\n" +
+                                                    "You look around and spot some movement on the edge of the forest, could be rabbits." + "\n" + 
+                                                    "They would be rich in nutrients but catching one may prove unsuccessful." + "\n" + 
+                                                    "However, you also don't have the means to cook any meat."  + "\n" +
+                                                    "You also noticed some cat tails growing by the pond." + "\n" + 
+                                                    "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                                    "What would you like to eat? (rabbit/cat tails)");
+                                String infection = scanner.nextLine();
+                                m.dinner();
+                                System.out.println("You fall softly asleep in the clearing... sleeping... sleeping... freezing...");
+                                sc.health(-5);
+                            }
+                            else if(action2.equals("yes"))
+                            {
+                                System.out.println("What would you like to do instead? (trees/dig)");
+                                String action3 = scanner.nextLine();
+                                if(action3.equals("trees"))
+                                {
+                                    System.out.println("You crawl toward the trees, in pain. The movements cause further damage to your" + "\n" +
+                                                        "already torn up skin. The pain is unbearable. You can't possibly get food." + "\n" +
+                                                        "Looks like you'll just have to hope the trees shield you.");
+                                    sc.health(-5);
+                                    System.out.println("You fall softly asleep in the forest... sleeping... sleeping... freezing...");
+                                }
+                                else if(action3.equals("dig"))
+                                {
+                                    System.out.println("You begin to dig. There's not as much snow as you thought but it seems sufficient." + "\n" +
+                                                        "You finish your hole, its just deep enough for you to sit in." + "\n" +
+                                                        "You pull your hood up over your head and hope for the best.");
+                                    sc.health(-5);
+                                    s.sleep(1);
+                                    System.out.println("You fall softly asleep in the ground... sleeping... sleeping... freezing...");
+                                }
+                                s.sleep(1);
+                            }
+                        }
+                        else if(action1.equals("trees"))
+                        {
+                            System.out.println("You crawl toward the trees, in pain. The movements cause further damage to your" + "\n" +
+                                                "already torn up skin. The pain is unbearable. You can't possibly get food." + "\n" +
+                                                "Looks like you'll just have to hope the trees shield you.");
+                            sc.health(-5);
+                            System.out.println("You fall softly asleep in the forest... sleeping... sleeping... freezing...");
+                            sc.health(-5);
+                            s.sleep(1);
+                        }
+                        else if(action1.equals("dig"))
+                        {
+                            System.out.println("You begin to dig. There's not as much snow as you thought but it seems sufficient." + "\n" +
+                                                "You finish your hole, its just deep enough for you to sit in." + "\n" +
+                                                "You pull your hood up over your head and hope for the best.");
+                            System.out.println("You fall softly asleep in the ground... sleeping... sleeping... freezing...");
+                            sc.health(-5);
+                            s.sleep(1);
+                        }
+                        r.listResources();
+                        s.sleep(1);
+                        c.gameOver();
+                    }
+                    else if(ws.surpriseBear == false)
+                    {
+                        System.out.println("You carefully walk into the cave. It's extremely dry and noticeably warmer" + "\n" +
+                                            "then it is outside. As you walk further it gets darker and darker. You should probably" + "\n" +
+                                            "stop before you go too far. You backtrack toward the mouth and sit against the cave wall." + "\n" +
+                                            "After a few minutes you decide you need to do something. You aren't going to be rescued soon." + "\n" +
+                                            "Or maybe not at all... You shudder at the thought of being stuck here." + "\n");
+                        s.sleep(1);
+                        System.out.println("You ponder your options for a few minutes. \"I need food... I need a shelter... though this cave" + "\n" +
+                                            "may suffice... I need a fire to stay warm... I need some other resources... I need new clothing... yeah... \"" + "\n" +
+                                            "\"like I can do that...\" The thought discourages you... You're stuck here. You'd best get started." + "\n" +
+                                            "What would you like to do first? (food/fire/resources)");
+                        s.sleep(1);
+                        System.out.println();
+                        System.out.println("You stand up and glance around.");
+                        s.sleep(1);
+                        String action5 = scanner.nextLine();
+                        if(action5.equals("food"))
+                        {
+                            System.out.println("Some movement outside the cave catches the corner of your eye. You look over and see" + "\n" +
+                                                "Rabbits! Roasted rabbit could provide many nutrients. Just as you set off toward" + "\n" +
+                                                "rabbits, you spot some crows flying in circles above you, which could mean a dead animal," + "\n" +
+                                                "likely an elk, or a deer." + "\n" +
+                                                "Would you like to eat rabbit or investigate? (rabbit/investigate)");
+                            m.dinner();
+                            s.sleep(1);
+                            System.out.println("What would you like to do next? (fire/resources)");
+                            String action6 = scanner.nextLine();
+                            if(action6.equals("fire"))
+                            {
+                                System.out.println("You walk out of the cave and gather nearby sticks and small logs." + "\n" +
+                                                    "You bring them back to the cave and return to the woods to gather some stones." + "\n" +
+                                                    "You set up a campfire. This will provide warmth and a place to cook if you have to.");
+                                ws.hasFire = true;
+                                s.sleep(1);
+                                System.out.println("What would you like to do next? (resources)");
+                                String action7 = scanner.nextLine();
+                                if(action7.equals("resources"))
+                                {
+                                    System.out.println("You venture deeper into the cave. On the floor you find some logs and coal scattered about." + "\n" +
+                                                        "You also find some stones and bring them back toward the front.");
+                                    r.wood(4);
+                                    r.stone(6);
+                                    r.coal(3);
+                                    s.sleep(1);
+                                }
+                            }
+                            else if(action6.equals("resources"))
+                            {
+                                System.out.println("You venture deeper into the cave. On the floor you find some logs and coal scattered about." + "\n" +
+                                                    "You also find some stones and bring them back toward the front.");
+                                r.wood(4);
+                                r.stone(6);
+                                r.coal(3);
+                                s.sleep(1);
+                                System.out.println("What would you like to do next? (fire)");
+                                String action7 = scanner.nextLine();
+                                if(action7.equals("fire"))
+                                {
+                                    System.out.println("You walk out of the cave and gather nearby sticks and small logs." + "\n" +
+                                                        "You bring them back to the cave and return to the woods to gather some stones." + "\n" +
+                                                        "You set up a campfire. This will provide warmth and a place to cook if you have to.");
+                                    ws.hasFire = true;
+                                    s.sleep(1);
+                                }
+                            }
+                        }
+                        else if(action5.equals("fire"))
+                        {
+                            System.out.println("You walk out of the cave and gather nearby sticks and small logs." + "\n" +
+                                                "You bring them back to the cave and return to the woods to gather some stones." + "\n" +
+                                                "You set up a campfire. This will provide warmth and a place to cook if you have to.");
+                            ws.hasFire = true;
+                            s.sleep(1);
+                            System.out.println("What would you like to do next? (food/resources)");
+                            String action6 = scanner.nextLine();
+                            if(action6.equals("food"))
+                            {
+                                System.out.println("Some movement outside the cave catches the corner of your eye. You look over and see" + "\n" +
+                                                    "Rabbits! Roasted rabbit could provide many nutrients. Just as you set off toward" + "\n" +
+                                                    "rabbits, you spot some crows flying in circles above you, which could mean a dead animal," + "\n" +
+                                                    "likely an elk, or a deer." + "\n" +
+                                                    "Would you like to eat rabbit or investigate? (rabbit/investigate)");
+                                m.dinner();
+                                s.sleep(1);
+                                System.out.println("What would you like to do next? (resources)");
+                                String action7 = scanner.nextLine();
+                                if(action7.equals("resources"))
+                                {
+                                    System.out.println("You venture deeper into the cave. On the floor you find some logs and coal scattered about." + "\n" +
+                                                        "You also find some stones and bring them back toward the front.");
+                                    r.wood(4);
+                                    r.stone(6);
+                                    r.coal(3);
+                                    s.sleep(1);
+                                }
+                            }
+                            else if(action6.equals("resources"))
+                            {
+                                System.out.println("You venture deeper into the cave. On the floor you find some logs and coal scattered about." + "\n" +
+                                                    "You also find some stones and bring them back toward the front.");
+                                r.wood(4);
+                                r.stone(6);
+                                r.coal(3);
+                                s.sleep(1);
+                                System.out.println("What would you like to do next? (food)");
+                                String action7 = scanner.nextLine();
+                                if(action7.equals("food"))
+                                {
+                                    System.out.println("Some movement outside the cave catches the corner of your eye. You look over and see" + "\n" +
+                                                        "Rabbits! Roasted rabbit could provide many nutrients. Just as you set off toward" + "\n" +
+                                                        "rabbits, you spot some crows flying in circles above you, which could mean a dead animal," + "\n" +
+                                                        "likely an elk, or a deer." + "\n" +
+                                                        "Would you like to eat rabbit or investigate? (rabbit/investigate)");
+                                    m.dinner();
+                                    s.sleep(1);
+                                }
+                            }
+                        }
+                        else if(action5.equals("resources"))
+                        {
+                            System.out.println("You venture deeper into the cave. On the floor you find some logs and coal scattered about." + "\n" +
+                                                "You also find some stones and bring them back toward the front.");
+                            r.wood(4);
+                            r.stone(6);
+                            r.coal(3);
+                            s.sleep(1);
+                            System.out.println("What would you like to do next? (food/fire)");
+                            String action6 = scanner.nextLine();
+                            if(action6.equals("food"))
+                            {
+                                System.out.println("Some movement outside the cave catches the corner of your eye. You look over and see" + "\n" +
+                                                    "Rabbits! Roasted rabbit could provide many nutrients. Just as you set off toward" + "\n" +
+                                                    "rabbits, you spot some crows flying in circles above you, which could mean a dead animal," + "\n" +
+                                                    "likely an elk, or a deer." + "\n" +
+                                                    "Would you like to eat rabbit or investigate? (rabbit/investigate)");
+                                m.dinner();
+                                s.sleep(1);
+                                String action7 = scanner.nextLine();
+                                if(action7.equals("fire"))
+                                {
+                                    System.out.println("You walk out of the cave and gather nearby sticks and small logs." + "\n" +
+                                                        "You bring them back to the cave and return to the woods to gather some stones." + "\n" +
+                                                        "You set up a campfire. This will provide warmth and a place to cook if you have to.");
+                                    ws.hasFire = true;
+                                    s.sleep(1);
+                                }
+                            }
+                            else if(action6.equals("fire"))
+                            {
+                                System.out.println("You walk out of the cave and gather nearby sticks and small logs." + "\n" +
+                                                    "You bring them back to the cave and return to the woods to gather some stones." + "\n" +
+                                                    "You set up a campfire. This will provide warmth and a place to cook if you have to.");
+                                ws.hasFire = true;
+                                s.sleep(1);
+                                String action7 = scanner.nextLine();
+                                if(action7.equals("food"))
+                                {
+                                    System.out.println("Some movement outside the cave catches the corner of your eye. You look over and see" + "\n" +
+                                                        "Rabbits! Roasted rabbit could provide many nutrients. Just as you set off toward" + "\n" +
+                                                        "rabbits, you spot some crows flying in circles above you, which could mean a dead animal," + "\n" +
+                                                        "likely an elk, or a deer." + "\n" +
+                                                        "Would you like to eat rabbit or investigate? (rabbit/investigate)");
+                                    m.dinner();
+                                    s.sleep(1);
+                                }
+                            }
+                        }
+                        r.listResources();
+                        s.sleep(1);
+                    }
+                }
+            }
+            else if(ws.isBear == true)
+            {
+                System.out.println("There's a bear in the cave! You panic and run away from the cave mouth." + "\n" + 
+                                    "The bear is aggravated and runs after you into the clearing." + "\n" +
+                                    "You manage to pick up a rock and throw it at the bear, scaring it away," + "\n" + 
+                                    "but not before sustaining some minor lacerations to your back and arms." + "\n" +
+                                    "You then faint and fall back into the soft snow.");
+                sc.health(-50);
+                s.sleep(4);
+                System.out.println("Still dazed, you wake up and see some shafts of light shining over the tree tops." + "\n" +
+                                    "The sun is setting. You don't have a shelter, nor have you eaten anything." + "\n" +
+                                    "Soon after the sun goes down, the temperatures will begin to drop.");
+                s.sleep(1);
+                System.out.println("Something needs to be done about your situation. You begin to think about shelter." + "\n" +
+                                    "You could disregard the shelter and hope your coat suffices through the night," + "\n" +
+                                    "you could move back to the trees and hope there is some shelter from the cold and wind," + "\n" +
+                                    "or you could attempt to dig a small hole in the ground and preserve as much heat as possible." + "\n" +
+                                    "What would you like to do? (disregard/trees/dig)");
+                s.sleep(1);
+                String action1 = scanner.nextLine();
+                System.out.println();
+                if(action1.equals("disregard"))
+                {
+                    System.out.println("You adjust your coat and realise the back is sliced open. That's not going to work" + "\n" +
+                                        "very well. Would you like to change your decision? (yes/no)");
+                    String action2 = scanner.nextLine();
+                    System.out.println();
+                    s.sleep(1);
+                    if(action2.equals("no"))
+                    {
+                        System.out.println("You decide that it might still work. Alright, you've got your plan for the night" + "\n" +
+                                            "but you still need something to eat." + "\n" + "\n" +
+                                            "You look around and spot some movement on the edge of the forest, could be rabbits." + "\n" + 
+                                            "They would be rich in nutrients but catching one may prove unsuccessful." + "\n" + 
+                                            "However, you also don't have the means to cook any meat."  + "\n" +
+                                            "You also noticed some cat tails growing by the pond." + "\n" + 
+                                            "They will be super easy to pick, but may not be very nutritious." + "\n"  + "\n" + 
+                                            "What would you like to eat? (rabbit/cat tails)");
+                        m.dinner();
+                        System.out.println("You fall softly asleep in the clearing... sleeping... sleeping... freezing...");
+                        sc.health(-5);
+                    }
+                    else if(action2.equals("yes"))
+                    {
+                        System.out.println("What would you like to do instead? (trees/dig)");
+                        String action3 = scanner.nextLine();
+                        if(action3.equals("trees"))
+                        {
+                            System.out.println("You crawl toward the trees, in pain. The movements cause further damage to your" + "\n" +
+                                                "already torn up skin. The pain is unbearable. You can't possibly get food." + "\n" +
+                                                "Looks like you'll just have to hope the trees shield you.");
+                            sc.health(-5);
+                            System.out.println("You fall softly asleep in the forest... sleeping... sleeping... freezing...");
+                        }
+                        else if(action3.equals("dig"))
+                        {
+                            System.out.println("You begin to dig. There's not as much snow as you thought but it seems sufficient." + "\n" +
+                                                "You finish your hole, its just deep enough for you to sit in." + "\n" +
+                                                "You pull your hood up over your head and hope for the best.");
+                            sc.health(-5);
+                            s.sleep(1);
+                            System.out.println("You fall softly asleep in the ground... sleeping... sleeping... freezing...");
+                        }
+                    }
+                }
+                else if(action1.equals("trees"))
+                {
+                    System.out.println("You crawl toward the trees, in pain. The movements cause further damage to your" + "\n" +
+                                        "already torn up skin. The pain is unbearable. You can't possibly get food." + "\n" +
+                                        "Looks like you'll just have to hope the trees shield you.");
+                    sc.health(-5);
+                    System.out.println("You fall softly asleep in the forest... sleeping... sleeping... freezing...");
+                }
+                else if(action1.equals("dig"))
+                {
+                    System.out.println("You begin to dig. There's not as much snow as you thought but it seems sufficient." + "\n" +
+                                        "You finish your hole, its just deep enough for you to sit in." + "\n" +
+                                        "You pull your hood up over your head and hope for the best.");
+                    sc.health(-5);
+                    s.sleep(1);
+                    System.out.println("You fall softly asleep in the ground... sleeping... sleeping... freezing...");
+                }
+                r.listResources();
+                s.sleep(1);
+            }
+            if((ws.isBear == true) || (ws.isBear == false && ws.surpriseBear == true))
+            {
+                System.out.println("You wake up. You're cold. Luckily the night wasn't cold enough to kill you." + "\n" +
+                                    "You should use the day to set up a shelter and gather some basic resources." + "\n" +
+                                    "You could build a shelter made of sticks and logs scattered about or an igloo" + "\n" +
+                                    "of some sort." + "\n" +
+                                    "What would you like to build? (hut/igloo)");
+                String shelter1 = scanner.nextLine();
+                System.out.println();
+                s.sleep(1);
+                if(shelter1.equals("hut"))
+                {
+                    System.out.println("You spend the entire morning gathering sticks and logs." + "\n" + 
+                                        "By mid afternoon you have a crude wooden shelter. It doesn't look too stable." + "\n" +
+                                        "You also put together a campfire.");
+                    ws.hasFire = true;
+                    System.out.println("There's a good bit left in the day. You could either take it easy," + "\n" + 
+                                        "begin some form of preperation for the next day, or a mix of the two."  + "\n" +
+                                        "What would you like to do? (relax/prepare/both)");
+                    String action1 = scanner.nextLine();
+                    System.out.println();
+                    s.sleep(1);
+                    if(action1.equals("relax"))
+                    {
+                        System.out.println("You rest for the remainder of the day and begin to recover.");
+                        sc.health(10);
+                    }
+                    else if(action1.equals("prepare"))
+                    {
+                        System.out.println("You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                            "You also find some lumps of coal by the base of a tree trunk.");
+                        r.wood(15);
+                        r.stone(15);
+                        r.coal(3);
+                    }
+                    else if(action1.equals("both"))
+                    {
+                        System.out.println("You rest for an hour and get up." + "\n" +
+                                            "You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                            "You also find some lumps of coal by the base of a tree trunk.");                            sc.health(5);
+                        sc.health(5);
+                        r.wood(10);
+                        r.stone(10);
+                        r.coal(2); 
+                    }
+                }
+                else if(shelter1.equals("igloo"))
+                {
+                    System.out.println("A large igloo might collapse and could take longer to build." + "\n" +
+                                        "A small igloo won't take as long to build." + "\n"  + 
+                                        "How large do you want to make your igloo? (big/small)");
+                    String iglooSize = scanner.nextLine();
+                    System.out.println();
+                    if(iglooSize.equals("big"))
+                    {
+                        System.out.println("You spend the morning molding the wet snow around you into a dome." + "\n" + 
+                                            "By the afternoon you have a dome of snow that will need to harden overnight." + "\n" +
+                                            "You also put together a campfire.");
+                        ws.hasFire = true;
+                        s.sleep(1);
+                        System.out.println("There's some time left in the day, you could either take it easy, " + "\n" + 
+                                            "begin some form of preperation for the next day, or a mix of the two."  + "\n"  + "\n" +
+                                            "What would you like to do? (relax/prepare/both)");
+                        String action1 = scanner.nextLine();
+                        System.out.println();
+                        s.sleep(1);
+                        if(action1.equals("relax"))
+                        {
+                            System.out.println("You rest for the remainder of the day and begin to recover.");
+                            sc.health(10);
+                        }
+                        else if(action1.equals("prepare"))
+                        {
+                            System.out.println("You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                                "You also find some lumps of coal by the base of a tree trunk.");
+                            r.wood(15);
+                            r.stone(15);
+                            r.coal(3);
+                        }
+                        else if(action1.equals("both"))
+                        {
+                            System.out.println("You rest for an hour and get up." + "\n" +
+                                                "You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                                "You also find some lumps of coal by the base of a tree trunk.");                            sc.health(5);
+                            sc.health(5);
+                            r.wood(10);
+                            r.stone(10);
+                            r.coal(2); 
+                        }
+                        s.sleep(1);
+                        System.out.println("You sleep next to the fire until morning");
+                        r.listResources();
+                        s.sleep(3);
+                        int collapse = (int)((Math.random()*26)+1);
+                        if(collapse == 25)
+                        {
+                            System.out.println("The igloo you made wasn't sturdy enough. It has caved in.");
+                            System.out.println("You reconstruct it slightly smaller.");
+                        }
+                    }
+                    else if(iglooSize.equals("small"))
+                    {
+                        System.out.println("You spend most of the morning molding the wet snow around you into a small dome." + "\n" + 
+                                            "By late morning you have a dome of snow that will need to harden overnight." + "\n" +
+                                            "You also put together a good campfire. It will ice over the igloo and make it warm.");
+                        ws.hasFire = true;
+                        s.sleep(1);
+                        System.out.println("You have the entire afternoon ahead of you, you could either take it easy," + "\n" + 
+                                            "begin some form of preperation for the next day, or a mix of the two."  + "\n"  + "\n" +
+                                            "What would you like to do? (relax/prepare/both)");
+                        String action1 = scanner.nextLine();
+                        System.out.println();
+                        s.sleep(1);
+                        if(action1.equals("relax"))
+                        {
+                            System.out.println("You rest for the remainder of the day and begin to recover.");
+                            sc.health(15);
+                        }
+                        else if(action1.equals("prepare"))
+                        {
+                            System.out.println("You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                                "You also find some lumps of coal by the base of a tree trunk.");
+                            r.wood(20);
+                            r.stone(20);
+                            r.coal(4);
+                        }
+                        else if(action1.equals("both"))
+                        {
+                            System.out.println("You rest for a few hours and get up." + "\n" +
+                                                "You begin to venture about and find some logs and stones scattered about." + "\n" +
+                                                "You also find some lumps of coal by the base of a tree trunk.");
+                            sc.health(10);
+                            r.wood(12);
+                            r.stone(12);
+                            r.coal(3); 
+                        }
+                        s.sleep(1);
+                        System.out.println("You haven't eaten all day. You spot some rabbits moving about in the corner of your eye." + "\n" +
+                                            "You also spot some crows flying overhead. You could either eat rabbit or investiagte the crows"  + "\n" +
+                                            "What would you like to eat? (rabbit/investigate)");
+                        m.dinner();
+                        System.out.println("You sleep next to the fire until morning");
+                        sc.health(5);
+                        r.listResources();
+                        s.sleep(3);
+                    }
+                }
+            }
+        }
+        if(choice1.equals("forest")) // Modest choice, health can be lost
+        {
+            System.out.println("You make your way through the forest.");
+            s.sleep(1);
+            if(ws.deadBodySpawn == true)
+            {
+                System.out.println("You come across a tree. It's larger than the others. As you walk around it" + "\n" +
+                                    "you trip over something buried in the snow.");
+                s.sleep(2);
+                System.out.println("You muster the strength together to push yourself up and out of the snow." + "\n" +
+                                    "You turn to face a troubling sight. A body sits, leaned against the trunk of" + "\n" +
+                                    "the large tree. He has clearly been dead for a while." + "\n" +
+                                    "His coat looks to be a thick parka, and he looks to be wearing cargo pants." + "\n" +
+                                    "They'd be thousands times better than your ripped coat and jeans." + "\n" +
+                                    "What would you like to do with his clothes? (take/leave)" + "\n");
+                s.sleep(1);
+                String strip = scanner.nextLine();
+                if(strip.equals("take")) // gain clothing, some resource
+                {
+                    System.out.println("Hestitantly, you strip the man of his clothing and replace your own coat and pants." + "\n" +
+                                        "You begin to warm up.");
+                    sc.health(5);
+                    s.sleep(1);
+                    System.out.println("Presenting no use to you or the dead man, you tear up your jeans into strips. Bandages." + "\n" +
+                                        "You search the body and find nothing more." + "\n" + "\n");
+                    r.cloth(3);
+                    s.sleep(1);
+                }
+                else if(strip.equals("leave")) // gain nothing, lose health
+                {
+                    System.out.println("Your morals keep you true to a civilised world. However, they also render you defenseless" + "\n" +
+                                        "to the brutal, freezing Canadian wilderness.");
+                    sc.health(-5);
+                    s.sleep(1);
+                }
+                System.out.println("You begin to trek on and move around the other trees only to find yourself in a small clearing." + "\n" +
+                                    "In the clearing sits a campfire and a very small, crude tipi.");
+                ws.hasFire = true;
+                s.sleep(1);
+                System.out.println("You glance back at the sun. You estimate it to be about 15:00. You realise you haven't eaten" + "\n" +
+                                    "all day. You search around and see nothing but a small amount of movement in another small clearing" + "\n" +
+                                    "through the lessening amount of trees, some hundrend metres away. Rabbits." + "\n" +
+                                    "That seems to be your only option." + "\n" +
+                                    "What would you like to eat for dinner? (rabbit)");
+                m.dinner();
+                System.out.println("There's a small amount of time left in the day. You could either gather resources or rest." + "\n" +
+                                    "What would you like to do? (relax/prepare)");
+                String action1 = scanner.nextLine();
+                System.out.println();
+                s.sleep(1);
+                if(action1.equals("relax"))
+                {
+                    System.out.println("You rest for the remainder of the day and begin to recover.");
+                    sc.health(5);
+                }
+                else if(action1.equals("prepare"))
+                {
+                    System.out.println("You begin to venture about and find some logs and stones scattered about.");
+                    r.wood(6);
+                    r.stone(5);
+                }
+                System.out.println("The sun sets over the horizon and you crawl in the small tipi." + "\n" +
+                                    "Undisturbed, you fall peacefully asleep.");
+            }
+            else if(ws.deadBodySpawn == false)
+            {
+                System.out.println("After 3 hours of walking you enter a small clearing.");
+                s.sleep(1);
+                System.out.println("Off to the left you can spot some movement. Rabbits." + "\n" +
+                                    "At the opposite end of the clearing you see a small hill in the snow and crows circling above." + "\n" +
+                                    "And off to the right you see a small pond, frozen over." + "\n");
+                s.sleep(1);
+                System.out.println("You have very little time before the day ends. You'd best set up a shelter before nightfall." + "\n" +
+                                    "You could either build a small hut made of the sticks and logs scattered about or you could" + "\n" +
+                                    "make some sort of igloo which could be easier." + "\n" +
+                                    "What would you like to build? (hut/igloo)" + "\n");
+                s.sleep(1);
+                String shelter1 = scanner.nextLine();
+                System.out.println();
+                if(shelter1.equals("hut")) // build hut
+                {
+                    System.out.println("You spend the remainder of the afternoon gathering sticks and logs." + "\n" + 
+                                        "By sundown you have a crude wooden shelter. It doesn't look too stable." + "\n" +
+                                        "You also put together a meager campfire.");
+                    ws.hasFire = true;
+                    s.sleep(1);
+                }
+                else if(shelter1.equals("igloo")) // build igloo
+                {
+                    System.out.println("You spend the remainder of the afternoon molding the wet snow around you into a small dome." + "\n" + 
+                                        "By sundown you have a dome of snow that will need to harden overnight." + "\n" +
+                                        "You also put together a good campfire. It will ice over the igloo and make it warm.");
+                    ws.hasFire = true;
+                    s.sleep(1);
+                }
+                System.out.println("You haven't eaten all day. You could either kill a rabbit, gather some cat tails," + "\n" +
+                                    "or investigate the small hill and crows." + "\n" +
+                                    "What would you like to do? (rabbit/cat tails/investigate)");
+                m.dinner();
+                System.out.println("After a long day you crawl into your shelter and fall asleep peacefully.");
+            }
+            r.listResources();
+            sc.health(5);
+            s.sleep(1);
+        }
+    }
+}
+
+

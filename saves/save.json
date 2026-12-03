@@ -1,0 +1,49 @@
+{
+  "name": "hug",
+  "day": 1,
+  "health": 75,
+  "hunger": 66,
+  "warmth": 65,
+  "actions": 6,
+  "crafts": 5,
+  "location": "Wilderness",
+  "shelter": "None",
+  "fire": false,
+  "cattails": 24,
+  "bear": true,
+  "corpse": false,
+  "scene": "start",
+  "seen_corpse": false,
+  "bear_encountered": false,
+  "discovered_signal": false,
+  "signal_progress": 0,
+  "ended": false,
+  "victory": false,
+  "items": {},
+  "resources": {
+    "wood": 0,
+    "stone": 0,
+    "cloth": 0,
+    "coal": 0,
+    "hide": 0,
+    "food": 0,
+    "metal": 0,
+    "wolf_hide": 0
+  },
+  "skills": {
+    "defense": 0,
+    "attack": 0,
+    "scavenging": 0,
+    "cooking": 0,
+    "crafting": 0,
+    "hunting": 0,
+    "survival": 0
+  },
+  "journal": [
+    {
+      "day": 1,
+      "text": "Somewhere in the wilderness of Northwestern Canada, you awaken in the snow. Your coat is torn. The sun hangs above the trees. To your right: a frozen pond and clearing. To your left: a cave. Ahead: dense forest."
+    }
+  ],
+  "message": "Somewhere in the wilderness of Northwestern Canada, you awaken in the snow. Your coat is torn. The sun hangs above the trees. To your right: a frozen pond and clearing. To your left: a cave. Ahead: dense forest."
+}

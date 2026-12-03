@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost Adventurer — Wilderness Survival</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_versions['style.css']) }}">
+<script src="{{ url_for('static', filename='game.js', v=asset_versions['game.js']) }}" defer></script>
+</head>
+<body>
+<div class="snow"></div>
+<header class="topbar"><div class="brand"><span class="mark">✳</span> LOST <b>ADVENTURER</b> <small>WILDERNESS SURVIVAL</small></div><div class="topactions"><button id="save">Save</button><button id="load">Load</button><button id="restart">New Game</button></div></header>
+<main class="layout">
+<section class="maincol">
+<div class="hero"><div class="hero-content"><div class="eyebrow" id="chapter">CHAPTER I / THE AWAKENING</div><h1 id="location">THE NORTHERN WILDERNESS</h1><div class="sub" id="subtitle">Northwestern Canada · Winter</div></div></div>
+<div class="story-panel">
+  <div class="section-label">FIELD JOURNAL <span id="daytag">DAY 01</span></div>
+  <div id="story" class="story"></div>
+  <div class="separator"></div>
+  <div id="fatigue-notice" class="fatigue-notice" role="status" hidden></div>
+  <div class="section-label" id="choices-title">YOUR NEXT MOVE</div>
+  <div id="choices" class="choices"></div>
+  <div class="action-menus">
+  <div id="moves-wrap" hidden>
+    <button id="moves-toggle" class="craft-toggle" type="button" aria-expanded="false" aria-controls="moves-menu">
+      <span>DAILY MOVES</span><span id="moves-count"></span><span class="craft-chevron" aria-hidden="true">&#9662;</span>
+    </button>
+    <section id="moves-menu" class="craft-menu" aria-labelledby="moves-title" hidden>
+      <div class="craft-menu-header">
+        <h2 id="moves-title">DAILY MOVES</h2>
+        <p>Hover or focus a move for details. Click it to act.</p>
+      </div>
+      <div class="craft-menu-body">
+        <div id="moves" class="craft-list" role="group" aria-label="Daily moves"></div>
+        <aside id="move-details" class="craft-details" aria-labelledby="move-name">
+          <div class="section-label">MOVE DETAILS</div>
+          <div id="food-options" class="food-options" hidden>
+            <div class="section-label">CHOOSE FOOD</div>
+            <div id="food-choices" class="food-choice-list" role="group" aria-label="Choose food to eat"></div>
+          </div>
+          <h3 id="move-name"></h3>
+          <p id="move-description"></p>
+          <div id="sleep-options" class="sleep-options" hidden>
+            <label for="sleep-hours">SLEEP DURATION <output id="sleep-hours-value" for="sleep-hours" aria-live="polite">8 hours</output></label>
+            <input id="sleep-hours" type="range" min="4" max="9" step="1" value="8" aria-valuetext="8 hours" aria-describedby="sleep-range-help">
+            <div class="sleep-range-labels" aria-hidden="true"><span id="sleep-min">4 hours</span><span id="sleep-max">9 hours</span></div>
+            <p id="sleep-range-help" class="recipe-effort">Choose how long to rest, then click Sleep.</p>
+          </div>
+          <div class="section-label craft-requirements-title">REQUIREMENTS <span>HAVE / NEED</span></div>
+          <ul id="move-cost" class="recipe-cost"></ul>
+          <p id="move-effort" class="recipe-effort"></p>
+          <p id="move-status" class="recipe-status" role="status"></p>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <div id="craft-wrap" hidden>
+    <button id="craft-toggle" class="craft-toggle" type="button" aria-expanded="false" aria-controls="craft-menu">
+      <span>CRAFTING</span><span id="craft-count"></span><span class="craft-chevron" aria-hidden="true">&#9662;</span>
+    </button>
+    <section id="craft-menu" class="craft-menu" aria-labelledby="craft-title" hidden>
+      <div class="craft-menu-header">
+        <h2 id="craft-title">CRAFTING</h2>
+        <p>Hover or focus an item for details. Click it to craft.</p>
+      </div>
+      <div class="craft-menu-body">
+        <div id="recipes" class="craft-list" role="group" aria-label="Crafting recipes"></div>
+        <aside id="craft-details" class="craft-details" aria-labelledby="recipe-name">
+          <div class="section-label">ITEM DETAILS</div>
+          <h3 id="recipe-name"></h3>
+          <p id="recipe-description"></p>
+          <div class="section-label craft-requirements-title">MATERIALS <span>HAVE / NEED</span></div>
+          <ul id="recipe-cost" class="recipe-cost"></ul>
+          <p id="recipe-effort" class="recipe-effort"></p>
+          <p id="recipe-status" class="recipe-status" role="status"></p>
+        </aside>
+      </div>
+    </section>
+  </div>
+  </div>
+  <div id="notice" role="status"></div>
+</div>
+</section>
+<aside class="sidebar"><div class="sidebar-title">SURVIVOR STATUS <span id="player-name">—</span></div><div class="stats">
+<div class="stat"><div class="stat-label">HEALTH <b id="health-val">75 / 100</b></div><div class="bar"><i id="health-bar" class="health"></i></div></div>
+<div class="stat"><div class="stat-label">HUNGER <b id="hunger-val">66 / 100</b></div><div class="bar"><i id="hunger-bar" class="hunger"></i></div></div>
+<div class="stat"><div class="stat-label">WARMTH <b id="warmth-val">65 / 100</b></div><div class="bar"><i id="warmth-bar" class="warmth"></i></div></div></div>
+<div class="panel"><div class="section-label">CAMP</div><div class="kv"><span>Day</span><b id="day">1</b></div><div class="kv"><span>Clock</span><b id="clock">08:00</b></div><div class="kv"><span>Awake</span><b id="awake">0m / 20h</b></div><div class="kv"><span>Time before sleep</span><b id="time-left">20h</b></div><div class="kv"><span>Sleep by</span><b id="sleep-deadline">day 2, 04:00</b></div><div class="kv"><span>Shelter</span><b id="shelter">None</b></div><div class="kv"><span>Campfire</span><b id="fire">Out</b></div><div class="kv"><span>Rescue signals</span><b id="signal">0 / 3</b></div></div>
+<div class="panel"><div class="section-label">RESOURCES</div><div id="resources" class="resource-grid"></div></div>
+<div class="panel"><div class="section-label">FOOD STORES</div><div id="food-stores" class="food-stores"></div></div>
+<div class="panel"><div class="section-label">EQUIPMENT</div><div id="items" class="tags">Empty</div></div><div class="panel"><div class="section-label">SKILLS</div><div id="skills" class="skill-grid"></div></div>
+</aside>
+</main>
+<div id="modal" class="modal"><div class="modal-card"><div class="eyebrow">A CHOOSE-YOUR-OWN-ADVENTURE SURVIVAL GAME</div><h2>LOST ADVENTURER</h2><p>Somewhere in the deep Canadian wilderness, you wake up alone. Scavenge, survive, craft, and signal for rescue.</p><label for="name">NAME YOUR ADVENTURER</label><input maxlength="35" id="name" placeholder="Adventurer" autocomplete="off"><button id="begin" class="primary" type="button">BEGIN YOUR JOURNEY →</button><p id="start-error" role="alert" hidden></p><p class="muted">Created from Benjamin Koller's original 2020 text adventure. Runs locally.</p></div></div>
+<footer>LOST ADVENTURER <span> • </span> CREATED BY BENJAMIN KOLLER <span> • </span> LOCAL EDITION</footer>
+</body></html>
