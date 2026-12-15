@@ -1,4 +1,4 @@
-"""Server-side game rules for Lost Adventurer. No HTML or Flask dependency."""
+"""Game rules for Lost Adventurer, shared by native Python and Pyodide."""
 from dataclasses import dataclass, field, asdict
 import random
 from math import ceil

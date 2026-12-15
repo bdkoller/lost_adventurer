@@ -2,11 +2,11 @@
 from dataclasses import asdict
 import os
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, url_for
 from itsdangerous import BadData, URLSafeSerializer
 
 from engine import Game
-from items import FOODS, RECIPES, SLEEP_HEALTH
+from browser_runtime import apply_action, create_game
 
 app = Flask(__name__)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
@@ -49,14 +49,16 @@ def home():
         filename: os.stat(os.path.join(app.static_folder, filename)).st_mtime_ns
         for filename in ('game.js', 'style.css')
     }
-    return render_template('index.html', asset_versions=asset_versions)
+    return render_template(
+        'index.html', runtime='server', edition='LOCAL EDITION',
+        stylesheet_url=url_for('static', filename='style.css', v=asset_versions['style.css']),
+        script_url=url_for('static', filename='game.js', v=asset_versions['game.js']),
+    )
 
 
 @app.post('/api/new')
 def start():
-    data = request_data()
-    name = str(data.get('name', 'Adventurer')).strip()[:35] or 'Adventurer'
-    return game_response(Game(name=name))
+    return game_response(create_game(request_data()))
 
 
 @app.post('/api/action')
@@ -67,16 +69,10 @@ def action():
     except (BadData, ValueError, TypeError, KeyError):
         return jsonify({'error': 'Your current journey could not be restored. Load a saved checkpoint or start a new journey.'}), 400
 
-    choice = str(data.get('choice', ''))
-    if choice not in [key for key, _ in game.choices()] and not (game.scene == 'day' and choice.startswith('craft:') and choice.split(':', 1)[1] in RECIPES):
-        return jsonify({'error': 'Action not available.'}), 400
-    sleep_hours = data.get('hours', 8)
-    if choice == 'sleep' and (type(sleep_hours) is not int or sleep_hours not in SLEEP_HEALTH):
-        return jsonify({'error': 'Choose a sleep duration from 4 to 9 hours.'}), 400
-    food_key = data.get('food')
-    if choice == 'eat' and (not isinstance(food_key, str) or food_key not in FOODS):
-        return jsonify({'error': 'Choose which food to eat: cattails, raw meat, or cooked meat.'}), 400
-    game.choose(choice, sleep_hours=sleep_hours, food_key=food_key)
+    try:
+        apply_action(game, data)
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
     return game_response(game)
 
 

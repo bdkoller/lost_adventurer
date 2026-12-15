@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lost Adventurer — Wilderness Survival</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_versions['style.css']) }}">
-<script src="{{ url_for('static', filename='game.js', v=asset_versions['game.js']) }}" defer></script>
+<link rel="stylesheet" href="{{ stylesheet_url }}">
+<script src="{{ script_url }}" type="module"></script>
 </head>
-<body>
+<body data-runtime="{{ runtime }}">
 <div class="snow"></div>
 <header class="topbar"><div class="brand"><span class="mark">✳</span> LOST <b>ADVENTURER</b> <small>WILDERNESS SURVIVAL</small></div><div class="topactions"><button id="save" type="button" title="Save a checkpoint in this browser">Save</button><button id="load" type="button" title="Load your saved checkpoint">Load</button><button id="restart">New Game</button></div></header>
 <main class="layout">
@@ -91,6 +91,11 @@
 <div class="panel"><div class="section-label">EQUIPMENT</div><div id="items" class="tags">Empty</div></div><div class="panel"><div class="section-label">SKILLS</div><div id="skills" class="skill-grid"></div></div>
 </aside>
 </main>
-<div id="modal" class="modal"><div class="modal-card"><div class="eyebrow">A CHOOSE-YOUR-OWN-ADVENTURE SURVIVAL GAME</div><h2>LOST ADVENTURER</h2><p>Somewhere in the deep Canadian wilderness, you wake up alone. Scavenge, survive, craft, and signal for rescue.</p><button id="continue" class="choice" type="button" hidden>CONTINUE YOUR JOURNEY</button><button id="load-checkpoint" class="choice" type="button" hidden>LOAD SAVED CHECKPOINT</button><label for="name">NAME YOUR ADVENTURER</label><input maxlength="35" id="name" placeholder="Adventurer" autocomplete="off"><button id="begin" class="primary" type="button">BEGIN YOUR JOURNEY →</button><p id="start-error" role="alert" hidden></p><p class="muted">Created from Benjamin Koller's original 2020 text adventure. Progress stays in this browser.</p></div></div>
-<footer>LOST ADVENTURER <span> • </span> CREATED BY BENJAMIN KOLLER <span> • </span> LOCAL EDITION</footer>
+<div id="modal" class="modal"><div class="modal-card"><div class="eyebrow">A CHOOSE-YOUR-OWN-ADVENTURE SURVIVAL GAME</div><h2>LOST ADVENTURER</h2><p>Somewhere in the deep Canadian wilderness, you wake up alone. Scavenge, survive, craft, and signal for rescue.</p>
+<p id="runtime-status" class="muted" role="status">Preparing your journey…</p>
+<button id="runtime-retry" class="choice" type="button" hidden>RETRY LOADING</button>
+<button id="continue" class="choice" type="button" hidden disabled>CONTINUE YOUR JOURNEY</button><button id="load-checkpoint" class="choice" type="button" hidden disabled>LOAD SAVED CHECKPOINT</button><label for="name">NAME YOUR ADVENTURER</label><input maxlength="35" id="name" placeholder="Adventurer" autocomplete="off"><button id="begin" class="primary" type="button" disabled>BEGIN YOUR JOURNEY →</button><p id="start-error" role="alert" hidden></p><p class="muted">Created from Benjamin Koller's original 2020 text adventure. Progress stays in this browser.</p>
+<noscript><p>Enable JavaScript to play Lost Adventurer.</p></noscript>
+</div></div>
+<footer>LOST ADVENTURER <span> • </span> CREATED BY BENJAMIN KOLLER <span> • </span> {{ edition }}</footer>
 </body></html>

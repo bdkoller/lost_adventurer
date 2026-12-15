@@ -7,9 +7,13 @@ let movesMenuOpen = false;
 let selectedMove = null;
 let selectedFood = null;
 let sleepHours = 8;
+const browserMode = document.body.dataset.runtime === 'pyodide';
+let browserRuntime = null;
+let runtimeReady = false;
+const savePrefix = browserMode ? 'lost-adventurer.pyodide' : 'lost-adventurer';
 const SAVE_KEYS = {
-  current: 'lost-adventurer.current.v1',
-  checkpoint: 'lost-adventurer.checkpoint.v1',
+  current: `${savePrefix}.current.v1`,
+  checkpoint: `${savePrefix}.checkpoint.v1`,
 };
 let saveToken = null;
 
@@ -30,9 +34,10 @@ function writeBrowserSave(key, token) {
 function setBusy(value) {
   busy = value;
   for(const id of ['begin', 'save', 'load', 'restart', 'continue', 'load-checkpoint']) {
-    $(id).disabled = value;
+    $(id).disabled = value || !runtimeReady;
   }
-  $('save').disabled = value || !saveToken;
+  $('save').disabled = value || !runtimeReady || !saveToken;
+  $('runtime-retry').disabled = value;
 }
 function showGameError(message) {
   if(!$('modal').classList.contains('hidden')) {
@@ -44,7 +49,7 @@ function showGameError(message) {
 }
 function acceptGame(g) {
   if(typeof g.save_token !== 'string' || !g.save_token) {
-    throw new Error('The server did not return a restorable journey. Your previous save has been kept.');
+    throw new Error('The game did not return a restorable journey. Your previous save has been kept.');
   }
   saveToken = g.save_token;
   render(g);
@@ -113,6 +118,12 @@ function hungerCost(minutes, g=game) {
 }
 function node(tag, cls, text) { const el = document.createElement(tag); if(cls) el.className=cls; if(text!==undefined) el.textContent=text; return el; }
 async function request(path, body={}) {
+  if(browserMode) {
+    if(!browserRuntime) throw new Error('The game is still loading. Please wait a moment.');
+    const data = await browserRuntime.request(path, body);
+    if(data.error) throw new Error(data.error);
+    return data;
+  }
   let res;
   try {
     res = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -526,5 +537,31 @@ document.addEventListener('pointerdown', event => {
   if(movesMenuOpen && !$('moves-wrap').contains(event.target)) setMovesMenuOpen(false);
   if(craftMenuOpen && !$('craft-wrap').contains(event.target)) setCraftMenuOpen(false);
 });
-setBusy(false);
-restoreOnOpen();
+$('runtime-retry').onclick = initializeGame;
+async function initializeGame() {
+  setBusy(true);
+  $('start-error').hidden = true;
+  $('runtime-retry').hidden = true;
+  try {
+    if(browserMode) {
+      $('runtime-status').textContent = 'Loading the game. The first visit may take a moment…';
+      const runtimeURL = new URL('./browser_runtime.mjs', import.meta.url);
+      runtimeURL.search = new URL(import.meta.url).search;
+      const {createBrowserRuntime} = await import(runtimeURL.href);
+      browserRuntime = await createBrowserRuntime(message => {
+        $('runtime-status').textContent = message;
+      });
+    }
+    runtimeReady = true;
+    $('runtime-status').textContent = 'Ready to begin.';
+    setBusy(false);
+    await restoreOnOpen();
+  } catch(error) {
+    runtimeReady = false;
+    $('runtime-status').textContent = 'The game could not load. Check your connection, then retry.';
+    $('runtime-retry').hidden = false;
+    showGameError(error.message);
+    setBusy(false);
+  }
+}
+initializeGame();
